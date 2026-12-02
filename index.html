@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.6.0 -->
+<!-- Gastos Juances v2.7.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -330,6 +330,7 @@ main{max-width:1040px;margin:0 auto;padding:14px 14px 24px}
 .crow.near .bar span{background:var(--warn)!important}
 .crow.okb .bar span{background:var(--pos)!important}
 .notice.over{border-color:var(--accent);border-style:solid;color:var(--ink)}
+.notice.near{border-color:var(--warn);border-style:solid;color:var(--ink);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
 .lnk{color:var(--ink);text-align:left;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abfile{text-transform:none!important;letter-spacing:0!important;margin:0!important;display:block;padding:9px 10px;background:var(--soft);border-top:1px solid var(--line);color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-align:center}
 .compview{width:100%;max-height:62vh;object-fit:contain;border:1px solid var(--line);border-radius:9px;display:block;margin-top:6px;min-height:200px}
@@ -447,9 +448,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.7.0', f: '2 dic 2026', c: ['Catálogo: monto fijo para conceptos recurrentes; cada mes nuevo trae la línea con ese monto y su día de pago', 'Al guardar el monto fijo puedes llenar también las líneas sin monto del mes abierto', 'Mes: casilla «Repetir este monto los siguientes meses», que lo guarda en el catálogo', 'Presupuesto: al 100% se muestra en verde como «cubierto»; «excedido» solo cuando se rebasa, con cuánto', 'Aviso suave en ámbar al 80% del presupuesto (solo en la app, sin correo)'] },
   { v: '2.6.0', f: '25 nov 2026', c: ['Comprobante desde el alta: al agregar un gasto en Mes o una compra en Planes ya puedes adjuntar la foto del ticket o un PDF; se sube a Drive al guardar', 'Mes: selector Recientes | Por fecha de pago, con Recientes por defecto (por fecha y hora de captura); también ordena los grupos de Por categoría', 'Planes: dentro de cada tarjeta la compra más reciente va arriba (fecha de compra y hora de captura); suscripciones en bloque después de las compras', 'Por concepto y apartados directos también de más reciente a más antiguo'] },
   { v: '2.5.0', f: '18 nov 2026', c: ['Suscripciones y servicios sin fecha de fin (izzi, Spotify, Amazon…) dentro de una tarjeta: se cargan en el corte y se suman cada mes al pago de la tarjeta', 'Cambio de precio desde el pago que elijas (los anteriores conservan su monto) y cancelación con último pago', 'Barras de avance con color: inicio, a medio camino, por terminar y liquidado (verde), con porcentaje', 'Las compras liquidadas y suscripciones canceladas pasan al final de cada tarjeta en una sección plegable', 'Cada tarjeta con su color, adeudo en etiqueta y el próximo pago resaltado; pago comprometido del mes siguiente destacado en el resumen', 'Compras de una exhibición con etiqueta «Pago único · fecha» en lugar de barra', 'Reporte PDF de adeudos para compartir: indicadores, calendario de pagos para apartar, detalle por tarjeta con barras de avance y lo liquidado al final'] },
   { v: '2.4.0', f: '17 nov 2026', c: ['El pago de cada tarjeta en Mes se arma solo con la suma de sus compras de ese mes; ya no usa un monto fijo ni el del mes anterior', 'Si una tarjeta no tiene compras en un mes no aparece su línea; puedes capturar un pago a mano', 'Pagar más de lo que suman las compras se anota como «pagado de más» (atrasados o compras aún sin capturar), sin alertas', 'Planes: resumen de adeudo total, pago de este mes y del siguiente, límite usado y disponible, y totales por tarjeta', 'Al dar de alta una tarjeta ya no se liga un concepto'] },
@@ -722,7 +724,8 @@ function vMes(){
   ${c.nProyIng || c.nProyGas ? `<div class="notice"><span style="flex:1"><b>Proyección incluida:</b> ${c.nProyIng ? c.nProyIng + (c.nProyIng === 1 ? ' ingreso' : ' ingresos') + ' (' + fmt(c.proyIng) + ')' : ''}${c.nProyIng && c.nProyGas ? ' y ' : ''}${c.nProyGas ? c.nProyGas + (c.nProyGas === 1 ? ' gasto' : ' gastos') + ' (' + fmt(c.proyGas) + ')' : ''} sin monto se estiman con el mes anterior.</span>${editable(mes) && UI.online ? '<button class="btn sm ghost" data-act="copiarAnt">Fijar montos</button>' : ''}</div>` : ''}
   <div class="prog"><span>Avance de pagos <b class="num">${Math.round(c.avance * 100)}%</b></span><div class="bar"><span style="width:${Math.round(c.avance * 100)}%"></span></div>
     <span><b class="num ${c.vencidos ? 'neg' : ''}">${c.vencidos}</b> vencidos · <b class="num">${c.porVencer}</b> por vencer</span></div>
-  ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Sobre presupuesto:</b> ${excedidos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
+  ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido:</b> ${excedidos(mes).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
+  ${cercanos(mes).length ? `<div class="notice near"><span style="flex:1"><b>Cerca del límite:</b> ${cercanos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
   <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="exportar">Exportar PDF ↓</button>${ult ? `<button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="generar">Generar ${etq(sumarMes(mes, 1))} →</button>` : ''}</div>
   <div class="seg" style="margin-top:12px">
     <button class="${UI.tipo === 'Gasto' ? 'on' : ''}" data-act="tipo" data-t="Gasto">Gastos <span class="num" style="color:var(--faint)">${c.gas.length}</span></button>
@@ -765,7 +768,7 @@ function vCategoriasMes(c){
   if (!UI.catAbiertas) UI.catAbiertas = {};
   const abierta = k => UI.catAbiertas[T + '|' + k] !== false;
   const todasAbiertas = filas.every(f => abierta(f.k));
-  const tono = f => !f.tope ? '' : f.pct >= 1 ? 'over' : f.pct >= 0.8 ? 'near' : 'okb';
+  const tono = f => { const e = estadoPres(f); return e ? e.k : ''; };
   return `
   <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
     <div class="filters" style="margin:0;flex:1"><button class="chip f ${T === 'Gasto' ? 'on' : ''}" data-act="catVista" data-t="Gasto">Gastos <span class="n">${c.gas.length}</span></button><button class="chip f ${T === 'Ingreso' ? 'on' : ''}" data-act="catVista" data-t="Ingreso">Ingresos <span class="n">${c.ing.length}</span></button></div>
@@ -779,7 +782,7 @@ function vCategoriasMes(c){
       <span class="gnm"><span class="chev ${ab ? 'on' : ''}">›</span>${esc(f.k)} <span class="mut" style="font-weight:500;font-size:12px">· ${f.l.length}</span></span>
       <b class="num">${fmt(f.t, true)}${f.tope ? `<span class="mut" style="font-weight:500"> / ${fmt(f.tope)}</span>` : ''}</b>
       <span class="gbar"><span style="width:${Math.min(100, f.tope ? f.pct * 100 : f.t / totT * 100)}%"></span></span>
-      <span class="gmeta num">${f.tope ? `<b class="${f.pct >= 1 ? 'neg' : ''}" style="${f.pct >= 0.8 && f.pct < 1 ? 'color:var(--warn)' : ''}">${Math.round(f.pct * 100)}% del presupuesto</b> · ` : `${Math.round(f.t / totT * 1000) / 10}% del total · `}${T === 'Gasto' ? 'Pagado' : 'Recibido'} ${fmt(f.p)} · Saldo ${fmt(f.sd)}</span>
+      <span class="gmeta num">${f.tope ? (e => `<b class="${e.k === 'over' ? 'neg' : ''}" style="${e.k === 'near' ? 'color:var(--warn)' : e.t === 'cubierto' ? 'color:var(--pos)' : ''}">${Math.round(f.pct * 100)}% · ${e.t}</b> · `)(estadoPres(f)) : `${Math.round(f.t / totT * 1000) / 10}% del total · `}${T === 'Gasto' ? 'Pagado' : 'Recibido'} ${fmt(f.p)} · Saldo ${fmt(f.sd)}</span>
     </button>
     ${T === 'Gasto' ? `<button class="gpres" data-act="editPres" data-k="${esc(f.k)}">${f.tope ? 'Editar presupuesto' : 'Definir presupuesto'}</button>` : ''}
     ${ab ? (f.l.length ? `<div class="glist">${ordenMovs(f.l).map(itemHTML).join('')}</div>` : '<div class="empty" style="padding:10px">Sin registros este mes.</div>') : ''}
@@ -796,7 +799,7 @@ function vCatalogo(){
   <div class="rows">${lista.map(c => `
     <button class="row" data-act="editCon" data-id="${c.id}" style="grid-template-columns:1fr auto;grid-template-areas:'con st' 'meta st'">
       <span class="con">${esc(c.concepto)}</span>
-      <span class="meta" style="display:block">${esc([c.categoria || 'Sin categoría', n(c.dia) ? 'día ' + n(c.dia) : '', c.desde ? 'desde ' + etq(c.desde) : '', c.hasta ? 'hasta ' + etq(c.hasta) : '', c.notas].filter(Boolean).join(' · '))}</span>
+      <span class="meta" style="display:block">${esc([c.categoria || 'Sin categoría', n(c.dia) ? 'día ' + n(c.dia) : '', c.montoFijo !== '' && c.montoFijo != null ? fmt(c.montoFijo) + ' fijo' : '', c.desde ? 'desde ' + etq(c.desde) : '', c.hasta ? 'hasta ' + etq(c.hasta) : '', c.notas].filter(Boolean).join(' · '))}</span>
       <span class="st" style="display:block">${c.recurrente ? '<span class="pill c-bad">Recurrente</span>' : '<span class="pill c-gray">Eventual</span>'}</span></button>`).join('') || '<div class="empty">Sin conceptos.</div>'}</div>
   <div class="sec">Categorías <button class="link" data-act="newCat">Nueva →</button></div>
   <div class="filters" style="flex-wrap:wrap">${cats.map(c => { const pp = (S.presupuestos || []).find(p => p.categoria === c.nombre && p.tipo === c.tipo); return `<button class="chip f" data-act="editCat" data-nm="${esc(c.nombre)}">${esc(c.nombre)}${pp ? ' <span class="n">' + fmt(pp.monto) + '</span>' : ''}</button>`; }).join('')}</div>`;
@@ -940,6 +943,9 @@ function sheetMov(m, tipoNuevo){
       ${nuevo ? `<div class="f"><label>${L.ab} inicial</label><input id="mAb" inputmode="decimal" value="" ${dis} placeholder="$0"></div>`
         : `<div class="f"><label>${L.ab} · saldo</label><div class="ro num">${fmt(aplicado(m), true)} <span class="mut">· ${m.monto === '' ? '—' : sd < 0 ? 'pagado de más ' + fmt(-sd, true) : fmt(sd, true)}</span></div></div>`}
     </div>
+    ${ed && m.origen !== 'tarjeta' && m.origen !== 'transferido' && !tarjetaDeConcepto(m.concepto) ? (() => { const cf = S.conceptos.find(x => x.tipo === tipo && x.concepto === m.concepto), ya = cf && cf.recurrente && cf.montoFijo !== '' && cf.montoFijo != null && m.monto !== '' && n(cf.montoFijo) === n(m.monto);
+      return ya ? `<div class="f"><div class="hint"><span>Se repite cada mes con ${fmt(cf.montoFijo)} (catálogo).</span></div></div>`
+        : `<label class="check" style="margin:2px 0 10px"><input type="checkbox" id="mRep"><span>Repetir este monto los siguientes meses${cf && cf.montoFijo !== '' && cf.montoFijo != null ? ' <span class="mut">(hoy ' + fmt(cf.montoFijo) + ')</span>' : ''}</span></label>`; })() : ''}
     ${m.mesAnterior !== '' ? `<div class="f"><div class="hint">Mes anterior: <b class="num">${fmt(m.mesAnterior)}</b>${ed ? '<button data-act="usarAnt">Usar este monto</button>' : ''}</div></div>` : ''}
     ${!nuevo ? `<div class="f"><label>Historial de ${G ? 'abonos' : 'cobros'}</label>
       <div class="abonos">
@@ -958,8 +964,8 @@ function sheetMov(m, tipoNuevo){
   `, async () => {
     const st = document.querySelector('#mSt button.on');
     const antes = new Set(S.movimientos.map(x => x.id)), pend = nuevo ? (UI.pend || []).slice() : [];
-    const ok = await call('guardarMov', { id: m.id, mes: m.mes, tipo, concepto: val('mConcepto'), categoria: val('mCat'), dia: val('mDia'), monto: val('mMonto'), abonado: nuevo ? val('mAb') : m.abonado, estatus: st ? st.dataset.s : '', notas: val('mNotas'), mesAnterior: m.mesAnterior });
-    if (ok) { closeSheet(); if (nuevo) { const nm = S.movimientos.find(x => !antes.has(x.id)); await trasAlta(pend, nm && nm.id, '', 'Agregado'); } else toast('Guardado'); }
+    const ok = await call('guardarMov', { id: m.id, mes: m.mes, tipo, concepto: val('mConcepto'), categoria: val('mCat'), dia: val('mDia'), monto: val('mMonto'), abonado: nuevo ? val('mAb') : m.abonado, estatus: st ? st.dataset.s : '', notas: val('mNotas'), mesAnterior: m.mesAnterior, repetir: !!($('#mRep') && $('#mRep').checked) });
+    if (ok) { const rp = $('#mRep') && $('#mRep').checked; closeSheet(); if (nuevo) { const nm = S.movimientos.find(x => !antes.has(x.id)); await trasAlta(pend, nm && nm.id, '', rp ? 'Agregado · se repetirá cada mes' : 'Agregado'); } else toast(rp ? 'Guardado · se repetirá cada mes' : 'Guardado'); }
   });
   sheetMov.cur = m;
   const inp = $('#mConcepto');
@@ -973,7 +979,7 @@ function sheetAlertas(){
   openSheet(`<h2>Alertas de pagos</h2><p class="lead">Vencidos, que vencen hoy y en los próximos 7 días · aviso diario a las ${S.global.horaAlerta || 8}:00 h</p>
     ${nPendientes() ? `<div class="subh2" style="margin-top:4px;color:var(--accent)">Solicitudes de acceso · ${nPendientes()}</div>${S.admin.usuarios.filter(u => u.activo === 'Pendiente').map(solicitudHTML).join('')}` : ''}
     ${cortesProximos().length ? `<div class="notice"><span style="flex:1"><b>Fecha de corte:</b> ${cortesProximos().map(x => esc(x.p.nombre) + (x.dias === 0 ? ' hoy' : ' mañana')).join(' · ')}</span></div>` : ''}
-    ${mesDefault() && excedidos(mesDefault()).length ? `<div class="notice over"><span style="flex:1"><b>Sobre presupuesto (${etq(mesDefault())}):</b> ${excedidos(mesDefault()).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span></div>` : ''}
+    ${mesDefault() && excedidos(mesDefault()).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido (${etq(mesDefault())}):</b> ${excedidos(mesDefault()).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span></div>` : ''}
     ${proximosHTML(0)}
     ${l.length ? `<p class="mut" style="font-size:12px;margin:10px 2px 0">Total por atender: <b class="num" style="color:var(--ink)">${fmt(sum(l, x => saldo(x.m)), true)}</b></p>` : ''}
     <div class="acts"><button class="btn ghost" data-act="closeSheet">Cerrar</button><button class="btn dark" data-act="go" data-v="ajustes" onclick="closeSheet()">Configurar avisos</button></div>`);
@@ -1062,17 +1068,23 @@ function sheetGenerar(){
     async () => { if (await call('generarMes')) { closeSheet(); UI.mes = S.mesNuevo || sig; UI.view = 'mes'; UI.filtro = 'todos'; render(); toast(etq(UI.mes) + ' generado'); } });
 }
 function sheetCon(c){
-  const nuevo = !c; c = c || { concepto:'', tipo: UI.catTipo, categoria:'', recurrente:true, dia:'', desde:'', hasta:'', notas:'' };
+  const nuevo = !c; c = c || { concepto:'', tipo: UI.catTipo, categoria:'', recurrente:true, dia:'', desde:'', hasta:'', notas:'', montoFijo:'' };
   const cats = S.categorias.filter(x => x.tipo === c.tipo).map(x => x.nombre);
-  openSheet(`<h2>${nuevo ? 'Nuevo concepto' : 'Editar concepto'}</h2><p class="lead">${c.tipo} · sin monto (el monto se captura en cada mes)</p>
+  const hoyM = mesHoy(), abiertos = S.meses.filter(m => m.estado !== 'CERRADO' && m.mes >= hoyM).map(m => m.mes);
+  const sinMonto = nuevo ? [] : S.movimientos.filter(m => abiertos.includes(m.mes) && m.tipo === c.tipo && m.concepto === c.concepto && m.monto === '' && !aplicado(m));
+  const tj = tarjetaDeConcepto(c.concepto);
+  openSheet(`<h2>${nuevo ? 'Nuevo concepto' : 'Editar concepto'}</h2><p class="lead">${c.tipo} · ${c.montoFijo !== '' && c.montoFijo != null ? 'monto fijo ' + fmt(c.montoFijo) + ' cada mes' : 'sin monto fijo (el monto se captura en cada mes)'}</p>
     <div class="f"><label>Concepto</label><input id="cNom" value="${esc(c.concepto)}"></div>
     <div class="row2"><div class="f"><label>Categoría</label><select id="cCat"><option value="">—</option>${cats.map(x => `<option ${x === c.categoria ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
       <div class="f"><label>Día de pago</label><input id="cDia" inputmode="numeric" value="${esc(c.dia)}" placeholder="1–31"></div></div>
     <div class="f"><div class="toggle"><span><b>Recurrente</b><br><span style="color:var(--muted);font-size:13px">Se agrega solo a cada mes nuevo</span></span><button class="sw ${c.recurrente ? 'on' : ''}" id="cRec" data-act="sw"></button></div></div>
+    ${tj ? `<div class="f"><div class="hint"><span>Es el pago de la tarjeta ${esc(tj.nombre)}: su monto se arma solo con las compras de Planes.</span></div></div>` : `<div class="f" id="cFijoBox"><label>Monto fijo (opcional)</label><input id="cFijo" inputmode="decimal" value="${esc(c.montoFijo == null ? '' : c.montoFijo)}" placeholder="Vacío = lo capturas cada mes">
+      <div class="hint"><span>Cada mes nuevo trae la línea con este monto y su día de pago. Si un mes cambia, edita solo esa línea.</span></div>
+      ${sinMonto.length ? `<label class="check" style="margin-top:8px"><input type="checkbox" id="cLlenar" checked><span>Llenar también ${sinMonto.length === 1 ? 'la línea sin monto' : 'las ' + sinMonto.length + ' líneas sin monto'} de ${[...new Set(sinMonto.map(m => etq(m.mes)))].join(', ')}</span></label>` : ''}</div>`}
     <div class="row2"><div class="f"><label>Vigente desde</label><input id="cDesde" type="month" value="${esc(c.desde)}"></div><div class="f"><label>Vigente hasta</label><input id="cHasta" type="month" value="${esc(c.hasta)}"></div></div>
     <div class="f"><label>Notas</label><input id="cNotas" value="${esc(c.notas)}"></div>
     <div class="acts">${nuevo ? '' : '<button class="btn danger" data-act="delCon">Eliminar</button>'}<button class="btn" data-act="submit">Guardar</button></div>`,
-    async () => { if (await call('guardarConcepto', { id: c.id, tipo: c.tipo, concepto: val('cNom'), categoria: val('cCat'), dia: val('cDia'), recurrente: $('#cRec').classList.contains('on'), desde: val('cDesde'), hasta: val('cHasta'), notas: val('cNotas') })) { closeSheet(); toast('Catálogo actualizado'); } });
+    async () => { if (await call('guardarConcepto', { id: c.id, tipo: c.tipo, concepto: val('cNom'), categoria: val('cCat'), dia: val('cDia'), recurrente: $('#cRec').classList.contains('on'), desde: val('cDesde'), hasta: val('cHasta'), notas: val('cNotas'), ...($('#cFijo') ? { montoFijo: val('cFijo') } : {}), llenarAbiertos: !!($('#cLlenar') && $('#cLlenar').checked) })) { closeSheet(); toast('Catálogo actualizado'); } });
   sheetCon.cur = c;
 }
 function sheetCat(cat){
@@ -1208,7 +1220,11 @@ function presupuestosMes(mes){
   Object.keys(out).forEach(k => { out[k].tope = tope[k] || 0; out[k].pct = out[k].tope ? out[k].t / out[k].tope : 0; });
   return out;
 }
-function excedidos(mes){ const P = presupuestosMes(mes); return Object.entries(P).filter(([, v]) => v.tope && v.pct >= 1).map(([k, v]) => ({ k, ...v })); }
+/* v2.7 · 100% = cubierto (verde); excedido solo si se rebasa; 80–99% = cerca del límite */
+const EPS = 0.005;
+function estadoPres(f){ if (!f.tope) return null; if (f.t > f.tope + EPS) return { k: 'over', t: 'excedido por ' + fmt(f.t - f.tope) }; if (f.t >= f.tope - EPS) return { k: 'okb', t: 'cubierto' }; if (f.pct >= 0.8) return { k: 'near', t: 'cerca del límite' }; return { k: 'okb', t: 'en rango' }; }
+function excedidos(mes){ const P = presupuestosMes(mes); return Object.entries(P).filter(([, v]) => v.tope && v.t > v.tope + EPS).map(([k, v]) => ({ k, ...v })); }
+function cercanos(mes){ const P = presupuestosMes(mes); return Object.entries(P).filter(([, v]) => v.tope && v.pct >= 0.8 && v.t < v.tope - EPS).map(([k, v]) => ({ k, ...v })); }
 function cortesProximos(){
   const hoy = new Date(); hoy.setHours(0,0,0,0);
   return (S.planes || []).filter(p => p.tipo === 'Tarjeta' && p.activo !== 'No' && n(p.diaCorte)).map(p => {
@@ -1219,7 +1235,7 @@ function proxDia(d){ const hoy = new Date(); hoy.setHours(0,0,0,0); let y = hoy.
 function sheetPresupuesto(cat){
   const P = (S.presupuestos || []).find(p => p.categoria === cat && p.tipo === 'Gasto');
   const c = presupuestosMes(UI.mes)[cat] || {t:0, p:0};
-  openSheet(`<h2>Presupuesto · ${esc(cat)}</h2><p class="lead">Tope mensual para esta categoría. Te avisamos al llegar al 80% y al pasar el 100%.</p>
+  openSheet(`<h2>Presupuesto · ${esc(cat)}</h2><p class="lead">Tope mensual para esta categoría. Al 80% verás un aviso en ámbar; al 100% queda «cubierto» en verde, y solo si lo rebasas se marca «excedido» y te llega la alerta.</p>
     <div class="kpis" style="margin-top:0">${kpi('Comprometido ' + etq(UI.mes), fmt(c.t, true), '')}${kpi('Pagado', fmt(c.p, true), '')}</div>
     <div class="f"><label>Presupuesto mensual</label><input id="pMonto" inputmode="decimal" value="${P ? esc(P.monto) : ''}" placeholder="Sin presupuesto"></div>
     <div class="hint" style="font-size:12px;color:var(--muted);margin-top:6px">Déjalo vacío para quitar el presupuesto. Aplica a todos los meses.</div>
