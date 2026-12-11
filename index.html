@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.8.0 -->
+<!-- Gastos Juances v2.9.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -322,6 +322,33 @@ main{max-width:1040px;margin:0 auto;padding:14px 14px 24px}
 .liqs>summary::-webkit-details-marker{display:none}
 .liqs[open]>summary .chev{transform:rotate(90deg)}
 .liqs .row{opacity:.8}
+.efe{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.efr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.efr:last-child{border-bottom:0}
+.efr.on{background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.efc{flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.efc input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.efc span{min-width:0;flex:1}
+.efc b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.efc small{display:block;font-size:11.5px;color:var(--muted)}
+.efm{width:108px;flex:none;text-align:right;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.efm:disabled{opacity:.45}
+.efetot{display:flex;justify-content:space-between;align-items:baseline;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.efetot b{font-family:var(--serif);font-size:24px;color:var(--ink)}
+.recibo{position:relative;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:14px;padding:16px;background:var(--card);overflow:hidden}
+.rtop{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+.rtop span:first-child{color:var(--ink);font-family:var(--serif);font-size:16px}
+.rcab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.rsello{flex:none;transform:rotate(-8deg);border:3px double var(--accent);color:var(--accent);border-radius:8px;padding:5px 10px;text-align:center;line-height:1.15;opacity:.9}
+.rsello b{display:block;font-size:12px;letter-spacing:.06em}.rsello small{font-size:9.5px;font-weight:600}
+.rtot{min-width:0}.rtot small{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.rtot b{font-family:var(--serif);font-size:32px}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line2)}
+.rrow span b{display:block;font-size:14px}.rrow > b{font-size:15px}
+.rrow i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:3px}
+.rrow i.liq{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.rrow i.par{background:color-mix(in srgb,var(--warn) 15%,transparent);color:#9A6A0E}
+.rpie{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line2);padding-top:8px}
 .ordsel{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;color:var(--muted)}
 .ordsel span{font-weight:600;margin-right:2px}
 .ordsel button{padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--muted)}
@@ -1540,9 +1567,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.9.0', f: '11 dic 2026', c: ['Entrega en efectivo (en Mes): eliges los pendientes del mes abierto, el monto sugerido es lo que falta y lo puedes cambiar, y ves el total en vivo', 'Al registrar la entrega se guarda un abono en cada concepto con la nota «Entrega en efectivo»', 'Comprobante con el sello «ENTREGADO EN EFECTIVO», fecha y hora, cada concepto como «Liquidado» o «Abono parcial · resta $X» y el total', 'Compartir imagen: se abre WhatsApp u otra app para enviarlo como evidencia; en PC se descarga el PNG'] },
   { v: '2.8.0', f: '2 dic 2026', c: ['Guardado en segundo plano: el cambio aparece al instante y se envía a Google por detrás, con indicador «Sincronizando»', 'Los cambios esperan en el teléfono si no hay señal o cierras la app, y se envían al volver la conexión; ya puedes capturar sin internet', 'Si Google rechaza un cambio, se restaura lo guardado y te avisa el motivo', 'Comprobantes también en segundo plano', 'Servidor más rápido: lee cada hoja una sola vez, guarda en caché usuarios y configuración, ya no lee toda la bitácora y no reescribe tablas completas', 'Ajustes muestra cuánto tardó el último envío a Google'] },
   { v: '2.7.0', f: '2 dic 2026', c: ['Catálogo: monto fijo para conceptos recurrentes; cada mes nuevo trae la línea con ese monto y su día de pago', 'Al guardar el monto fijo puedes llenar también las líneas sin monto del mes abierto', 'Mes: casilla «Repetir este monto los siguientes meses», que lo guarda en el catálogo', 'Presupuesto: al 100% se muestra en verde como «cubierto»; «excedido» solo cuando se rebasa, con cuánto', 'Aviso suave en ámbar al 80% del presupuesto (solo en la app, sin correo)'] },
   { v: '2.6.0', f: '25 nov 2026', c: ['Comprobante desde el alta: al agregar un gasto en Mes o una compra en Planes ya puedes adjuntar la foto del ticket o un PDF; se sube a Drive al guardar', 'Mes: selector Recientes | Por fecha de pago, con Recientes por defecto (por fecha y hora de captura); también ordena los grupos de Por categoría', 'Planes: dentro de cada tarjeta la compra más reciente va arriba (fecha de compra y hora de captura); suscripciones en bloque después de las compras', 'Por concepto y apartados directos también de más reciente a más antiguo'] },
@@ -1892,7 +1920,7 @@ function vMes(){
     <span><b class="num ${c.vencidos ? 'neg' : ''}">${c.vencidos}</b> vencidos · <b class="num">${c.porVencer}</b> por vencer</span></div>
   ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido:</b> ${excedidos(mes).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
   ${cercanos(mes).length ? `<div class="notice near"><span style="flex:1"><b>Cerca del límite:</b> ${cercanos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
-  <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="exportar">Exportar PDF ↓</button>${ult ? `<button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="generar">Generar ${etq(sumarMes(mes, 1))} →</button>` : ''}</div>
+  <div style="display:flex;justify-content:space-between;margin-top:6px"><span style="display:flex;gap:16px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="exportar">Exportar PDF ↓</button>${ed && pendientesEfectivo(mes).length ? '<button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="efectivo">Entrega en efectivo</button>' : ''}</span>${ult ? `<button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="generar">Generar ${etq(sumarMes(mes, 1))} →</button>` : ''}</div>
   <div class="seg" style="margin-top:12px">
     <button class="${UI.tipo === 'Gasto' ? 'on' : ''}" data-act="tipo" data-t="Gasto">Gastos <span class="num" style="color:var(--faint)">${c.gas.length}</span></button>
     <button class="${UI.tipo === 'Ingreso' ? 'on' : ''}" data-act="tipo" data-t="Ingreso">Ingresos <span class="num" style="color:var(--faint)">${c.ing.length}</span></button>
@@ -2501,6 +2529,122 @@ async function verComprobante(id){
   } catch(e) { toast(e.message, true); }
 }
 
+/* ================== v2.9 · Entrega en efectivo ==================
+   Eliges pendientes del mes abierto, ajustas cuánto entregas de cada uno (sugerido: el restante),
+   se registra un abono por concepto y se genera un comprobante en imagen con el sello
+   «ENTREGADO EN EFECTIVO» para compartir por WhatsApp. */
+function pendientesEfectivo(mes){
+  return (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && m.monto !== '' && saldo(m) > 0.005)
+    .sort((a, b) => (n(a.dia) || 99) - (n(b.dia) || 99) || a.concepto.localeCompare(b.concepto));
+}
+function sheetEfectivo(){
+  const mes = UI.mes, l = pendientesEfectivo(mes);
+  UI.efe = UI.efe && UI.efe.mes === mes ? UI.efe : { mes, sel: {}, mon: {} };
+  const hoyD = new Date().getDate(), mesHoyX = mesHoy();
+  const venceTxt = m => { if (!n(m.dia)) return 'sin día'; const atr = mes < mesHoyX || (mes === mesHoyX && n(m.dia) < hoyD); return (atr ? '<span class="neg">vencía el ' : 'vence el ') + n(m.dia) + (atr ? '</span>' : ''); };
+  openSheet(`<h2>Entrega en efectivo</h2><p class="lead">${etqL(mes)} · elige lo que vas a pagar. El monto sugerido es lo que falta; cámbialo si entregas menos.</p>
+    ${l.length ? `<div class="efe">${l.map(m => { const on = !!UI.efe.sel[m.id], v = UI.efe.mon[m.id] != null ? UI.efe.mon[m.id] : r2(saldo(m));
+      return `<div class="efr ${on ? 'on' : ''}" data-id="${m.id}">
+        <label class="efc"><input type="checkbox" data-act="efeSel" data-id="${m.id}" ${on ? 'checked' : ''}><span><b>${esc(m.concepto)}</b><small>${venceTxt(m)} · resta ${fmt(saldo(m))}</small></span></label>
+        <input class="efm num" inputmode="decimal" data-id="${m.id}" value="${v}" ${on ? '' : 'disabled'} aria-label="Monto a entregar"></div>`; }).join('')}</div>
+      <div class="efetot"><span>Total a entregar · <span id="efeN">0</span></span><b class="num" id="efeT">$0.00</b></div>
+      <div class="acts"><button class="btn ghost" data-act="efeTodos">Elegir todos</button><button class="btn" data-act="submit" id="efeBtn">Registrar entrega</button></div>`
+    : `<div class="card empty" style="padding:16px">No hay pagos pendientes con monto en ${etqL(mes)}.</div>`}`,
+    async () => {
+      const items = pendientesEfectivo(mes).filter(m => UI.efe.sel[m.id]).map(m => ({ m, v: r2(n(UI.efe.mon[m.id] != null ? UI.efe.mon[m.id] : saldo(m))), antes: r2(saldo(m)) })).filter(x => x.v > 0);
+      if (!items.length) return toast('Elige al menos un concepto con monto', true);
+      const fecha = hoyISO(), cuando = new Date();
+      let ok = 0;
+      for (const x of items) { if (await call('agregarAbono', x.m.id, String(x.v), fecha, 'Entrega en efectivo')) ok++; else break; }
+      if (ok < items.length) { if (!ok) return; toast('Se registraron ' + ok + ' de ' + items.length + '. Revisa los demás.', true); }
+      const rec = { mes, cuando, quien: (S.yo && (S.yo.nombre || S.yo.email)) || '', items: items.slice(0, ok).map(x => ({ concepto: x.m.concepto, v: x.v, resta: r2(Math.max(0, x.antes - x.v)) })) };
+      rec.total = r2(sum(rec.items, x => x.v));
+      UI.efe = null; closeSheet(); comprobanteEfectivo(rec);
+    });
+  efeTotal();
+}
+function efeTotal(){
+  if (!UI.efe) return; const l = pendientesEfectivo(UI.efe.mes).filter(m => UI.efe.sel[m.id]);
+  const t = r2(sum(l, m => n(UI.efe.mon[m.id] != null ? UI.efe.mon[m.id] : saldo(m))));
+  if ($('#efeT')) { $('#efeT').textContent = fmt(t); $('#efeN').textContent = l.length + (l.length === 1 ? ' concepto' : ' conceptos'); }
+  if ($('#efeBtn')) $('#efeBtn').textContent = l.length ? 'Registrar entrega · ' + fmt(t) : 'Registrar entrega';
+}
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('efm') && UI.efe) { UI.efe.mon[e.target.dataset.id] = e.target.value; efeTotal(); } });
+const r2 = v => Math.round(n(v) * 100) / 100;
+
+/* ---------- Comprobante: vista y PNG ---------- */
+function comprobanteEfectivo(rec){
+  const fechaTxt = rec.cuando.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  openSheet(`<div class="recibo">
+      <div class="rtop"><span>Gastos Juances</span><span>${esc(etqL(rec.mes))}</span></div>
+      <div class="rcab"><div class="rtot"><small>Total entregado</small><b class="num">${fmt(rec.total)}</b></div>
+      <div class="rsello"><b>ENTREGADO</b><b>EN EFECTIVO</b><small>${esc(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase() + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }))}</small></div></div>
+      <div class="mut" style="font-size:12px;margin:-4px 0 8px">${esc(fechaTxt)}</div>
+      ${rec.items.map(x => `<div class="rrow"><span><b>${esc(x.concepto)}</b><i class="${x.resta > 0.005 ? 'par' : 'liq'}">${x.resta > 0.005 ? 'Abono parcial · resta ' + fmt(x.resta) : 'Liquidado'}</i></span><b class="num">${fmt(x.v)}</b></div>`).join('')}
+      <div class="rpie">${rec.items.length} ${rec.items.length === 1 ? 'concepto' : 'conceptos'} · registrado por ${esc(rec.quien)}</div>
+    </div>
+    <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="efeCompartir">Compartir imagen</button></div>`);
+  UI.recibo = rec; UI.reciboBlob = null;
+  imagenRecibo(rec).then(b => { UI.reciboBlob = b; }).catch(() => {});
+}
+function imagenRecibo(rec){
+  return new Promise(resolve => {
+    const W = 1080, P = 72, filas = rec.items.length, H = 716 + filas * 128;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const SANS = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+    const fm = v => fmt(v);
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    const corta = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+    x.fillStyle = '#F4F4F6'; x.fillRect(0, 0, W, H);
+    rr(36, 36, W - 72, H - 72, 36); x.fillStyle = '#FFFFFF'; x.fill();
+    x.save(); rr(36, 36, W - 72, H - 72, 36); x.clip(); x.fillStyle = '#C8102E'; x.fillRect(36, 36, W - 72, 14); x.restore();
+    /* logo */
+    rr(P, 96, 84, 84, 20); x.fillStyle = '#C8102E'; x.fill();
+    x.fillStyle = '#FFFFFF'; x.font = '700 58px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', P + 42, 141);
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#16181D'; x.font = '700 40px ' + SANS; x.fillText('Gastos Juances', P + 108, 132);
+    x.fillStyle = '#6B6F78'; x.font = '400 28px ' + SANS; x.fillText('Comprobante de entrega · ' + etqL(rec.mes), P + 108, 172);
+    /* total */
+    x.fillStyle = '#6B6F78'; x.font = '600 26px ' + SANS; x.fillText('TOTAL ENTREGADO', P, 286);
+    x.fillStyle = '#16181D'; x.font = '400 96px ' + SERIF; x.fillText(fm(rec.total), P, 384);
+    x.fillStyle = '#6B6F78'; x.font = '400 28px ' + SANS;
+    x.fillText(rec.cuando.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), P, 432);
+    /* sello */
+    x.save(); x.translate(W - 262, 300); x.rotate(-0.16);
+    x.strokeStyle = 'rgba(200,16,46,.85)'; x.lineWidth = 7; rr(-200, -78, 400, 156, 18); x.stroke();
+    x.lineWidth = 3; rr(-186, -64, 372, 128, 12); x.stroke();
+    x.fillStyle = 'rgba(200,16,46,.9)'; x.textAlign = 'center'; x.font = '800 40px ' + SANS; x.fillText('ENTREGADO', 0, -8);
+    x.font = '800 30px ' + SANS; x.fillText('EN EFECTIVO', 0, 30);
+    x.font = '600 20px ' + SANS; x.fillText(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), 0, 56);
+    x.restore(); x.textAlign = 'left';
+    /* filas */
+    let y = 500; x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2); y += 22;
+    rec.items.forEach(it => {
+      const par = it.resta > 0.005;
+      x.fillStyle = '#16181D'; x.font = '600 36px ' + SANS; x.fillText(corta(it.concepto, W - 2 * P - 300), P, y + 48);
+      const tag = par ? 'Abono parcial · resta ' + fm(it.resta) : 'Liquidado';
+      x.font = '700 24px ' + SANS; const tw = x.measureText(tag).width + 32;
+      rr(P, y + 66, tw, 42, 21); x.fillStyle = par ? 'rgba(200,138,18,.14)' : 'rgba(46,125,79,.14)'; x.fill();
+      x.fillStyle = par ? '#9A6A0E' : '#2E7D4F'; x.fillText(tag, P + 16, y + 95);
+      x.fillStyle = '#16181D'; x.font = '600 40px ' + SANS; x.textAlign = 'right'; x.fillText(fm(it.v), W - P, y + 50); x.textAlign = 'left';
+      y += 128; x.fillStyle = '#EEEFF2'; x.fillRect(P, y - 6, W - 2 * P, 2);
+    });
+    /* pie */
+    x.fillStyle = '#6B6F78'; x.font = '400 26px ' + SANS;
+    x.fillText(rec.items.length + (rec.items.length === 1 ? ' concepto' : ' conceptos') + ' · registrado por ' + rec.quien, P, y + 50);
+    x.fillStyle = '#9A9DA5'; x.font = '400 22px ' + SANS; x.fillText('Generado con Gastos Juances', P, y + 88);
+    c.toBlob(b => resolve(b), 'image/png');
+  });
+}
+async function compartirRecibo(){
+  const rec = UI.recibo; if (!rec) return;
+  const blob = UI.reciboBlob || await imagenRecibo(rec);
+  const nombre = 'Entrega en efectivo ' + hoyISO() + '.png', file = new File([blob], nombre, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Entrega en efectivo' }); return; } catch(e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); toast('Imagen descargada');
+}
+
 /* ================== v2.1 · Exportar PDF ================== */
 function sheetExportar(){
   const mes = UI.mes;
@@ -2531,6 +2675,11 @@ Object.assign(ACT, {
   delPlan: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await call('borrarPlan', sheetPlan.cur.id)) { closeSheet(); toast('Eliminado'); } },
   verComp: d => { verComprobante.target = d.target; verComprobante(d.id); },
   volverDestino: d => reabrirDestino(d.id),
+  efectivo: () => { UI.efe = null; sheetEfectivo(); },
+  efeSel: (d, el) => { UI.efe.sel[d.id] = el.checked; const r = el.closest('.efr'); r.classList.toggle('on', el.checked); const i = r.querySelector('.efm'); i.disabled = !el.checked; if (el.checked) { i.focus(); i.select(); } efeTotal(); },
+  efeTodos: () => { pendientesEfectivo(UI.efe.mes).forEach(m => { UI.efe.sel[m.id] = true; }); document.querySelectorAll('.efr').forEach(r => { r.classList.add('on'); r.querySelector('input[type=checkbox]').checked = true; r.querySelector('.efm').disabled = false; }); efeTotal(); },
+  efeCompartir: () => compartirRecibo(),
+  cerrarSheet: () => closeSheet(),
   delPend: d => { (UI.pend || []).splice(+d.i, 1); refrescarPend(); },
   mesOrden: d => { UI.mesOrden = d.o; try { localStorage.setItem('gj-orden', d.o); } catch(e) {} render(); },
   delComp: async (d, el) => { const id = d.target; if (!seguro(el, '¿?')) return; if (await call('borrarComprobante', d.id)) { reabrirDestino(id); toast('Comprobante eliminado'); } },
