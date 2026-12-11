@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.9.0 -->
+<!-- Gastos Juances v2.9.1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -348,6 +348,15 @@ main{max-width:1040px;margin:0 auto;padding:14px 14px 24px}
 .rrow i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:3px}
 .rrow i.liq{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
 .rrow i.par{background:color-mix(in srgb,var(--warn) 15%,transparent);color:#9A6A0E}
+.rcon{border-top:1px solid var(--line2);padding:10px 0}
+.rhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.rhd b{font-size:14px}
+.rhd i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;flex:none}
+.rhd i.liq{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}.rhd i.par{background:color-mix(in srgb,var(--warn) 15%,transparent);color:#9A6A0E}
+.rbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F1E4C9;margin-bottom:6px}.rbar span{background:#9DB8A7}.rbar span.hoy{background:var(--pos)}
+.rl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.rl span:last-child{color:var(--ink)}
+.rl.mut2 span:last-child{color:var(--muted)}.rl.hoy span:last-child{color:var(--accent)}.rl.pag span:last-child{color:var(--pos)}
+.rl.res{border-top:1px solid var(--line);margin-top:3px;padding-top:3px;font-weight:700;color:var(--ink)}.rl.res.liq span:last-child{color:var(--pos)}.rl.res.par span:last-child{color:#9A6A0E}
+.rsum{margin:10px 0;border:1.5px solid var(--ink);border-radius:10px;padding:9px 12px}.rsum .rl{font-size:13px}.rsum .rl.res{border-top-color:var(--ink)}
 .rpie{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line2);padding-top:8px}
 .ordsel{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;color:var(--muted)}
 .ordsel span{font-weight:600;margin-right:2px}
@@ -1567,9 +1576,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.9.1';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.9.1', f: '11 dic 2026', c: ['Comprobante de pago más claro para quien recibe: por concepto Debía, Ya pagado antes, Pago de hoy y Queda por pagar, acomodados como resta', 'Barra por concepto: lo ya pagado, el pago de hoy y lo que falta', 'Recuadro final: se debía en total, pagado en total (antes y hoy) y queda por pagar', 'Etiquetas «Liquidado» y «Pago parcial»'] },
   { v: '2.9.0', f: '11 dic 2026', c: ['Entrega en efectivo (en Mes): eliges los pendientes del mes abierto, el monto sugerido es lo que falta y lo puedes cambiar, y ves el total en vivo', 'Al registrar la entrega se guarda un abono en cada concepto con la nota «Entrega en efectivo»', 'Comprobante con el sello «ENTREGADO EN EFECTIVO», fecha y hora, cada concepto como «Liquidado» o «Abono parcial · resta $X» y el total', 'Compartir imagen: se abre WhatsApp u otra app para enviarlo como evidencia; en PC se descarga el PNG'] },
   { v: '2.8.0', f: '2 dic 2026', c: ['Guardado en segundo plano: el cambio aparece al instante y se envía a Google por detrás, con indicador «Sincronizando»', 'Los cambios esperan en el teléfono si no hay señal o cierras la app, y se envían al volver la conexión; ya puedes capturar sin internet', 'Si Google rechaza un cambio, se restaura lo guardado y te avisa el motivo', 'Comprobantes también en segundo plano', 'Servidor más rápido: lee cada hoja una sola vez, guarda en caché usuarios y configuración, ya no lee toda la bitácora y no reescribe tablas completas', 'Ajustes muestra cuánto tardó el último envío a Google'] },
   { v: '2.7.0', f: '2 dic 2026', c: ['Catálogo: monto fijo para conceptos recurrentes; cada mes nuevo trae la línea con ese monto y su día de pago', 'Al guardar el monto fijo puedes llenar también las líneas sin monto del mes abierto', 'Mes: casilla «Repetir este monto los siguientes meses», que lo guarda en el catálogo', 'Presupuesto: al 100% se muestra en verde como «cubierto»; «excedido» solo cuando se rebasa, con cuánto', 'Aviso suave en ámbar al 80% del presupuesto (solo en la app, sin correo)'] },
@@ -2551,13 +2561,13 @@ function sheetEfectivo(){
       <div class="acts"><button class="btn ghost" data-act="efeTodos">Elegir todos</button><button class="btn" data-act="submit" id="efeBtn">Registrar entrega</button></div>`
     : `<div class="card empty" style="padding:16px">No hay pagos pendientes con monto en ${etqL(mes)}.</div>`}`,
     async () => {
-      const items = pendientesEfectivo(mes).filter(m => UI.efe.sel[m.id]).map(m => ({ m, v: r2(n(UI.efe.mon[m.id] != null ? UI.efe.mon[m.id] : saldo(m))), antes: r2(saldo(m)) })).filter(x => x.v > 0);
+      const items = pendientesEfectivo(mes).filter(m => UI.efe.sel[m.id]).map(m => ({ m, v: r2(n(UI.efe.mon[m.id] != null ? UI.efe.mon[m.id] : saldo(m))), saldo0: r2(saldo(m)), orig: r2(n(m.monto)), antes: r2(aplicado(m)) })).filter(x => x.v > 0);
       if (!items.length) return toast('Elige al menos un concepto con monto', true);
       const fecha = hoyISO(), cuando = new Date();
       let ok = 0;
       for (const x of items) { if (await call('agregarAbono', x.m.id, String(x.v), fecha, 'Entrega en efectivo')) ok++; else break; }
       if (ok < items.length) { if (!ok) return; toast('Se registraron ' + ok + ' de ' + items.length + '. Revisa los demás.', true); }
-      const rec = { mes, cuando, quien: (S.yo && (S.yo.nombre || S.yo.email)) || '', items: items.slice(0, ok).map(x => ({ concepto: x.m.concepto, v: x.v, resta: r2(Math.max(0, x.antes - x.v)) })) };
+      const rec = { mes, cuando, quien: (S.yo && (S.yo.nombre || S.yo.email)) || '', items: items.slice(0, ok).map(x => ({ concepto: x.m.concepto, v: x.v, orig: x.orig, antes: x.antes, resta: r2(Math.max(0, x.saldo0 - x.v)) })) };
       rec.total = r2(sum(rec.items, x => x.v));
       UI.efe = null; closeSheet(); comprobanteEfectivo(rec);
     });
@@ -2572,16 +2582,28 @@ function efeTotal(){
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('efm') && UI.efe) { UI.efe.mon[e.target.dataset.id] = e.target.value; efeTotal(); } });
 const r2 = v => Math.round(n(v) * 100) / 100;
 
-/* ---------- Comprobante: vista y PNG ---------- */
+/* ---------- Comprobante de pago (v2.9.1): Debía − Ya pagado antes − Pago de hoy = Queda por pagar ---------- */
+function totalesRecibo(rec){
+  const deb = r2(sum(rec.items, x => x.orig)), pag = r2(sum(rec.items, x => Math.min(x.orig, x.antes + x.v)));
+  const queda = r2(sum(rec.items, x => x.resta)), demas = r2(sum(rec.items, x => Math.max(0, x.antes + x.v - x.orig)));
+  return { deb, pag, queda, demas };
+}
 function comprobanteEfectivo(rec){
   const fechaTxt = rec.cuando.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const T = totalesRecibo(rec), L = (t, v, cls) => `<div class="rl ${cls || ''}"><span>${t}</span><span class="num">${v}</span></div>`;
   openSheet(`<div class="recibo">
-      <div class="rtop"><span>Gastos Juances</span><span>${esc(etqL(rec.mes))}</span></div>
-      <div class="rcab"><div class="rtot"><small>Total entregado</small><b class="num">${fmt(rec.total)}</b></div>
+      <div class="rtop"><span>Gastos Juances</span><span>${esc(etqL(rec.mes))}</span></div><div class="mut" style="font-size:12px;margin-top:2px">Comprobante de pago</div>
+      <div class="rcab"><div class="rtot"><small>Pago de hoy</small><b class="num">${fmt(rec.total)}</b></div>
       <div class="rsello"><b>ENTREGADO</b><b>EN EFECTIVO</b><small>${esc(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase() + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }))}</small></div></div>
       <div class="mut" style="font-size:12px;margin:-4px 0 8px">${esc(fechaTxt)}</div>
-      ${rec.items.map(x => `<div class="rrow"><span><b>${esc(x.concepto)}</b><i class="${x.resta > 0.005 ? 'par' : 'liq'}">${x.resta > 0.005 ? 'Abono parcial · resta ' + fmt(x.resta) : 'Liquidado'}</i></span><b class="num">${fmt(x.v)}</b></div>`).join('')}
-      <div class="rpie">${rec.items.length} ${rec.items.length === 1 ? 'concepto' : 'conceptos'} · registrado por ${esc(rec.quien)}</div>
+      ${rec.items.map(x => { const liq = x.resta <= 0.005, pa = Math.min(100, x.antes / (x.orig || 1) * 100), ph = Math.min(100 - pa, x.v / (x.orig || 1) * 100);
+        return `<div class="rcon"><div class="rhd"><b>${esc(x.concepto)}</b><i class="${liq ? 'liq' : 'par'}">${liq ? 'Liquidado' : 'Pago parcial'}</i></div>
+          <div class="rbar"><span style="width:${pa}%"></span><span class="hoy" style="width:${ph}%"></span></div>
+          ${L('Debía', fmt(x.orig))}${x.antes > 0.005 ? L('Ya pagado antes', '− ' + fmt(x.antes), 'mut2') : ''}${L('Pago de hoy', '− ' + fmt(x.v), 'hoy')}
+          ${x.antes + x.v - x.orig > 0.005 ? L('Pagado de más', fmt(x.antes + x.v - x.orig), 'mut2') : ''}
+          ${L('Queda por pagar', liq ? '$0.00' : fmt(x.resta), 'res ' + (liq ? 'liq' : 'par'))}</div>`; }).join('')}
+      <div class="rsum">${L('Se debía en total', fmt(T.deb))}${L('Pagado en total (antes y hoy)', '− ' + fmt(T.pag), 'pag')}${T.demas > 0.005 ? L('Pagado de más', fmt(T.demas), 'mut2') : ''}${L('Queda por pagar', fmt(T.queda), 'res ' + (T.queda > 0.005 ? 'par' : 'liq'))}</div>
+      <div class="rpie">${rec.items.length} ${rec.items.length === 1 ? 'concepto' : 'conceptos'} · pagado por ${esc(rec.quien)}</div>
     </div>
     <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="efeCompartir">Compartir imagen</button></div>`);
   UI.recibo = rec; UI.reciboBlob = null;
@@ -2589,53 +2611,72 @@ function comprobanteEfectivo(rec){
 }
 function imagenRecibo(rec){
   return new Promise(resolve => {
-    const W = 1080, P = 72, filas = rec.items.length, H = 716 + filas * 128;
+    const W = 1080, P = 72, T = totalesRecibo(rec);
+    const altoFila = x => 92 + 30 + 44 * (3 + (x.antes > 0.005 ? 1 : 0) + (x.antes + x.v - x.orig > 0.005 ? 1 : 0)) + 34;
+    const H = 520 + sum(rec.items, altoFila) + 44 * (3 + (T.demas > 0.005 ? 1 : 0)) + 90 + 150;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const SANS = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
-    const fm = v => fmt(v);
+    const INK = '#16181D', MUT = '#6B6F78', RED = '#C8102E', GRN = '#2E7D4F', AMB = '#9A6A0E';
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const corta = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+    const linea = (y, izq, der, o) => { o = o || {}; x.font = (o.b ? '700 ' : '400 ') + (o.s || 30) + 'px ' + SANS; x.fillStyle = o.cl || MUT; x.textAlign = 'left'; x.fillText(izq, o.x || P, y); x.fillStyle = o.cr || INK; x.textAlign = 'right'; x.fillText(der, o.xr || W - P, y); x.textAlign = 'left'; };
     x.fillStyle = '#F4F4F6'; x.fillRect(0, 0, W, H);
     rr(36, 36, W - 72, H - 72, 36); x.fillStyle = '#FFFFFF'; x.fill();
-    x.save(); rr(36, 36, W - 72, H - 72, 36); x.clip(); x.fillStyle = '#C8102E'; x.fillRect(36, 36, W - 72, 14); x.restore();
-    /* logo */
-    rr(P, 96, 84, 84, 20); x.fillStyle = '#C8102E'; x.fill();
-    x.fillStyle = '#FFFFFF'; x.font = '700 58px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', P + 42, 141);
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    x.fillStyle = '#16181D'; x.font = '700 40px ' + SANS; x.fillText('Gastos Juances', P + 108, 132);
-    x.fillStyle = '#6B6F78'; x.font = '400 28px ' + SANS; x.fillText('Comprobante de entrega · ' + etqL(rec.mes), P + 108, 172);
-    /* total */
-    x.fillStyle = '#6B6F78'; x.font = '600 26px ' + SANS; x.fillText('TOTAL ENTREGADO', P, 286);
-    x.fillStyle = '#16181D'; x.font = '400 96px ' + SERIF; x.fillText(fm(rec.total), P, 384);
-    x.fillStyle = '#6B6F78'; x.font = '400 28px ' + SANS;
+    x.save(); rr(36, 36, W - 72, H - 72, 36); x.clip(); x.fillStyle = RED; x.fillRect(36, 36, W - 72, 14); x.restore();
+    rr(P, 96, 84, 84, 20); x.fillStyle = RED; x.fill();
+    x.fillStyle = '#FFFFFF'; x.font = '700 58px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', P + 42, 141); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = INK; x.font = '700 40px ' + SANS; x.fillText('Gastos Juances', P + 108, 132);
+    x.fillStyle = MUT; x.font = '400 28px ' + SANS; x.fillText('Comprobante de pago · ' + etqL(rec.mes), P + 108, 172);
+    x.fillStyle = MUT; x.font = '600 26px ' + SANS; x.fillText('PAGO DE HOY', P, 286);
+    x.fillStyle = INK; x.font = '400 96px ' + SERIF; x.fillText(fmt(rec.total), P, 384);
+    x.fillStyle = MUT; x.font = '400 28px ' + SANS;
     x.fillText(rec.cuando.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + rec.cuando.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), P, 432);
-    /* sello */
     x.save(); x.translate(W - 262, 300); x.rotate(-0.16);
-    x.strokeStyle = 'rgba(200,16,46,.85)'; x.lineWidth = 7; rr(-200, -78, 400, 156, 18); x.stroke();
-    x.lineWidth = 3; rr(-186, -64, 372, 128, 12); x.stroke();
+    x.strokeStyle = 'rgba(200,16,46,.85)'; x.lineWidth = 7; rr(-200, -78, 400, 156, 18); x.stroke(); x.lineWidth = 3; rr(-186, -64, 372, 128, 12); x.stroke();
     x.fillStyle = 'rgba(200,16,46,.9)'; x.textAlign = 'center'; x.font = '800 40px ' + SANS; x.fillText('ENTREGADO', 0, -8);
     x.font = '800 30px ' + SANS; x.fillText('EN EFECTIVO', 0, 30);
     x.font = '600 20px ' + SANS; x.fillText(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), 0, 56);
     x.restore(); x.textAlign = 'left';
-    /* filas */
-    let y = 500; x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2); y += 22;
+    let y = 486;
     rec.items.forEach(it => {
-      const par = it.resta > 0.005;
-      x.fillStyle = '#16181D'; x.font = '600 36px ' + SANS; x.fillText(corta(it.concepto, W - 2 * P - 300), P, y + 48);
-      const tag = par ? 'Abono parcial · resta ' + fm(it.resta) : 'Liquidado';
-      x.font = '700 24px ' + SANS; const tw = x.measureText(tag).width + 32;
-      rr(P, y + 66, tw, 42, 21); x.fillStyle = par ? 'rgba(200,138,18,.14)' : 'rgba(46,125,79,.14)'; x.fill();
-      x.fillStyle = par ? '#9A6A0E' : '#2E7D4F'; x.fillText(tag, P + 16, y + 95);
-      x.fillStyle = '#16181D'; x.font = '600 40px ' + SANS; x.textAlign = 'right'; x.fillText(fm(it.v), W - P, y + 50); x.textAlign = 'left';
-      y += 128; x.fillStyle = '#EEEFF2'; x.fillRect(P, y - 6, W - 2 * P, 2);
+      const liq = it.resta <= 0.005, demas = it.antes + it.v - it.orig;
+      x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2);
+      x.fillStyle = INK; x.font = '700 36px ' + SANS; x.fillText(corta(it.concepto, W - 2 * P - 260), P, y + 58);
+      const tag = liq ? 'Liquidado' : 'Pago parcial'; x.font = '700 24px ' + SANS; const tw = x.measureText(tag).width + 32;
+      rr(W - P - tw, y + 26, tw, 44, 22); x.fillStyle = liq ? 'rgba(46,125,79,.14)' : 'rgba(200,138,18,.16)'; x.fill();
+      x.fillStyle = liq ? GRN : AMB; x.fillText(tag, W - P - tw + 16, y + 56);
+      /* barra: ya pagado (verde claro) · hoy (verde) · falta (beige) */
+      const by = y + 86, bw = W - 2 * P, o = it.orig || 1;
+      rr(P, by, bw, 14, 7); x.fillStyle = '#F1E4C9'; x.fill();
+      x.save(); rr(P, by, bw, 14, 7); x.clip();
+      const wa = Math.min(1, it.antes / o) * bw, wh = Math.min(1 - Math.min(1, it.antes / o), it.v / o) * bw;
+      x.fillStyle = '#9DB8A7'; x.fillRect(P, by, wa, 14); x.fillStyle = GRN; x.fillRect(P + wa, by, wh, 14); x.restore();
+      let ly = by + 14 + 46;
+      linea(ly, 'Debía', fmt(it.orig)); ly += 44;
+      if (it.antes > 0.005) { linea(ly, 'Ya pagado antes', '− ' + fmt(it.antes), { cr: MUT }); ly += 44; }
+      linea(ly, 'Pago de hoy', '− ' + fmt(it.v), { cr: RED }); ly += 44;
+      if (demas > 0.005) { linea(ly, 'Pagado de más', fmt(demas), { cr: MUT }); ly += 44; }
+      x.fillStyle = '#D9DAE0'; x.fillRect(W / 2, ly - 34, W / 2 - P, 2);
+      linea(ly, 'Queda por pagar', liq ? '$0.00' : fmt(it.resta), { b: true, cl: INK, cr: liq ? GRN : AMB });
+      y += altoFila(it);
     });
-    /* pie */
-    x.fillStyle = '#6B6F78'; x.font = '400 26px ' + SANS;
-    x.fillText(rec.items.length + (rec.items.length === 1 ? ' concepto' : ' conceptos') + ' · registrado por ' + rec.quien, P, y + 50);
-    x.fillStyle = '#9A9DA5'; x.font = '400 22px ' + SANS; x.fillText('Generado con Gastos Juances', P, y + 88);
+    /* totales */
+    y += 10; const bh = 44 * (3 + (T.demas > 0.005 ? 1 : 0)) + 50;
+    rr(P, y, W - 2 * P, bh, 20); x.strokeStyle = INK; x.lineWidth = 3; x.stroke();
+    let ty = y + 56; const tx = { x: P + 30, xr: W - P - 30 };
+    linea(ty, 'Se debía en total', fmt(T.deb), tx); ty += 44;
+    linea(ty, 'Pagado en total (antes y hoy)', '− ' + fmt(T.pag), Object.assign({ cr: GRN }, tx)); ty += 44;
+    if (T.demas > 0.005) { linea(ty, 'Pagado de más', fmt(T.demas), tx); ty += 44; }
+    x.fillStyle = INK; x.fillRect(P + 30, ty - 32, W - 2 * P - 60, 2);
+    linea(ty + 8, 'Queda por pagar', fmt(T.queda), Object.assign({ b: true, s: 34, cl: INK, cr: T.queda > 0.005 ? AMB : GRN }, tx));
+    y += bh + 56;
+    x.fillStyle = MUT; x.font = '400 26px ' + SANS;
+    x.fillText(rec.items.length + (rec.items.length === 1 ? ' concepto' : ' conceptos') + ' · pagado por ' + rec.quien, P, y);
+    x.fillStyle = '#9A9DA5'; x.font = '400 22px ' + SANS; x.fillText('Generado con Gastos Juances', P, y + 38);
     c.toBlob(b => resolve(b), 'image/png');
   });
 }
+
 async function compartirRecibo(){
   const rec = UI.recibo; if (!rec) return;
   const blob = UI.reciboBlob || await imagenRecibo(rec);
