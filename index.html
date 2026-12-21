@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.9.1 -->
+<!-- Gastos Juances v2.11.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -434,6 +434,10 @@ a.btn{text-decoration:none}
 .mcell.actual{border-color:var(--warn)}.mcell.actual i{color:var(--warn)}
 .mcell.futuro i{color:var(--faint)}
 .mcell:disabled{opacity:.85}
+.relbox{margin-top:8px}.relbox label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.relbox select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+.abr .tagl{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:20px;background:rgba(122,62,157,.12);color:#7A3E9D;margin-left:4px}
+.abr.usado b{color:#9A6A0E}.usado2{color:#9A6A0E}
 </style>
 </head>
 <body>
@@ -464,26 +468,27 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.8.0';
+var API_VERSION = '2.11.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
   Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado'],
   Meses: ['mes', 'estado', 'cerradoEn', 'reabiertoHasta', 'nota', 'usuario'],
-  Conceptos: ['id', 'concepto', 'tipo', 'categoria', 'recurrente', 'dia', 'desde', 'hasta', 'notas', 'usuario', 'montoFijo'],
+  Conceptos: ['id', 'concepto', 'tipo', 'categoria', 'recurrente', 'dia', 'desde', 'hasta', 'notas', 'usuario', 'montoFijo', 'fondo'],
   Categorias: ['nombre', 'tipo', 'color', 'usuario'],
   Bitacora: ['fecha', 'usuario', 'accion', 'mes', 'detalle'],
   Config: ['clave', 'valor'],
   UConfig: ['usuario', 'clave', 'valor'],
   Usuarios: ['email', 'nombre', 'rol', 'activo', 'alta', 'ultimoAcceso', 'alertasEmail', 'alertasPush'],
-  Abonos: ['id', 'movId', 'fecha', 'monto', 'nota', 'usuario', 'creado'],
+  Abonos: ['id', 'movId', 'fecha', 'monto', 'nota', 'usuario', 'creado', 'reasId'],
   Sesiones: ['hash', 'email', 'creada', 'expira', 'dispositivo'],
   Dispositivos: ['email', 'token', 'plataforma', 'creado', 'ultimo'],
   Notificaciones: ['fecha', 'usuario', 'canal', 'titulo', 'detalle', 'estado'],
   Presupuestos: ['usuario', 'categoria', 'tipo', 'monto'],
   Planes: ['id', 'usuario', 'tipo', 'nombre', 'concepto', 'diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'inicio', 'previo', 'notas', 'activo', 'creado', 'modo', 'tarjetaId', 'fechaCompra', 'pagosHechos', 'primerPago', 'marcas', 'hasta', 'precios'],
-  Comprobantes: ['id', 'usuario', 'movId', 'fileId', 'nombre', 'mime', 'tamano', 'fecha']
+  Comprobantes: ['id', 'usuario', 'movId', 'fileId', 'nombre', 'mime', 'tamano', 'fecha'],
+  Reasignaciones: ['id', 'usuario', 'mes', 'deMovId', 'aMovId', 'abonoId', 'monto', 'fecha', 'nota', 'creado']
 };
-var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'] };
+var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'], Reasignaciones: ['monto'] };
 var MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 var ESTATUS = { Ingreso: ['', 'Pendiente', 'Parcial', 'Cobrado'], Gasto: ['', 'Pendiente', 'Parcial', 'Pagado', 'Transferir'] };
 var UCONFIG_EDITABLE = ['minutosReapertura', 'umbralJusto'];
@@ -596,6 +601,7 @@ function estado_() {
     meses: meses.sort(function (a, b) { return a.mes < b.mes ? -1 : 1; }),
     movimientos: mios_('Movimientos'),
     abonos: mios_('Abonos'),
+    reasignaciones: mios_('Reasignaciones'),
     bitacora: leerCola_('Bitacora', 800).filter(function (b) { return b.usuario === USR.email; }).slice(-200).reverse(),
     presupuestos: mios_('Presupuestos'),
     planes: mios_('Planes'),
@@ -667,8 +673,17 @@ function api_borrarMov_(id) {
     var m = lista.filter(function (x) { return x.id === id; })[0];
     if (!m) throw new Error('Ese movimiento ya no existe.');
     editable_(m.mes, meses);
+    /* v2.11 · Si el concepto estaba en una reasignación: si era el pagado, el otro recupera su monto;
+       si era de donde salió el dinero, el abono del otro se queda pero ya sin liga */
+    var rs = mios_('Reasignaciones'), abs = mios_('Abonos').filter(function (a) { return a.movId !== id; }), rsQ = [];
+    rs.forEach(function (r) {
+      if (r.aMovId === id) { var de = lista.filter(function (x) { return x.id === r.deMovId; })[0]; if (de) { de.monto = r2_(num_(de.monto) + num_(r.monto)); estatusTrasMonto_(de, abs); } }
+      else if (r.deMovId === id) { abs.forEach(function (a) { if (a.id === r.abonoId) a.reasId = ''; }); }
+      else rsQ.push(r);
+    });
+    if (rsQ.length !== rs.length) guardarMios_('Reasignaciones', rsQ);
     guardarMios_('Movimientos', lista.filter(function (x) { return x.id !== id; }));
-    guardarMios_('Abonos', mios_('Abonos').filter(function (a) { return a.movId !== id; }));
+    guardarMios_('Abonos', abs);
     log_('ELIMINAR', m.mes, m.tipo + ' · ' + m.concepto + ' · $' + num_(m.monto));
     return estado_();
   });
@@ -708,20 +723,31 @@ function api_agregarAbono_(movId, monto, fecha, nota) {
   });
 }
 function api_borrarAbono_(id) {
-  return conLock_(function () {
-    var meses = revisarCandados_();
-    var abonos = mios_('Abonos');
-    var a = abonos.filter(function (x) { return x.id === id; })[0];
-    if (!a) throw new Error('Ese abono ya no existe.');
-    var lista = mios_('Movimientos');
-    var m = lista.filter(function (x) { return x.id === a.movId; })[0];
-    if (m) editable_(m.mes, meses);
-    abonos = abonos.filter(function (x) { return x.id !== id; });
-    if (m) { recalcularMov_(m, abonos); guardarMios_('Movimientos', lista); }
-    guardarMios_('Abonos', abonos);
-    log_('ABONO ELIMINADO', m ? m.mes : '', (m ? m.concepto : '') + ' · $' + num_(a.monto));
-    return estado_();
-  });
+  return conLock_(function () { borrarAbonoInt_(id); return estado_(); });
+}
+function borrarAbonoInt_(id) {
+  var meses = revisarCandados_();
+  var abonos = mios_('Abonos');
+  var a = abonos.filter(function (x) { return x.id === id; })[0];
+  if (!a) throw new Error('Ese abono ya no existe.');
+  var lista = mios_('Movimientos');
+  var m = lista.filter(function (x) { return x.id === a.movId; })[0];
+  if (m) editable_(m.mes, meses);
+  abonos = abonos.filter(function (x) { return x.id !== id; });
+  /* v2.11 · Si el abono venía de otro concepto, ese concepto recupera su monto */
+  var extra = '';
+  if (a.reasId) {
+    var rs = mios_('Reasignaciones'), r = rs.filter(function (x) { return x.id === a.reasId; })[0];
+    if (r) {
+      var de = lista.filter(function (x) { return x.id === r.deMovId; })[0];
+      if (de) { de.monto = r2_(num_(de.monto) + num_(r.monto)); estatusTrasMonto_(de, abonos); extra = ' · ' + de.concepto + ' recupera $' + num_(r.monto); }
+      guardarMios_('Reasignaciones', rs.filter(function (x) { return x.id !== r.id; }));
+    }
+  }
+  if (m) recalcularMov_(m, abonos);
+  guardarMios_('Movimientos', lista);
+  guardarMios_('Abonos', abonos);
+  log_('ABONO ELIMINADO', m ? m.mes : '', (m ? m.concepto : '') + ' · $' + num_(a.monto) + extra);
 }
 function api_liquidar_(movId) {
   var lista = mios_('Movimientos');
@@ -838,11 +864,13 @@ function api_guardarConcepto_(d) {
     var c = { id: previo ? previo.id : uid_(), concepto: nombre, tipo: d.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto',
       categoria: texto_(d.categoria, 60), recurrente: !!d.recurrente, dia: campoNum_(d.dia, 'Día'),
       desde: texto_(d.desde, 7), hasta: texto_(d.hasta, 7), notas: texto_(d.notas, 300),
-      montoFijo: d.montoFijo !== undefined ? campoNum_(d.montoFijo, 'Monto fijo') : (previo ? previo.montoFijo : '') };
+      montoFijo: d.montoFijo !== undefined ? campoNum_(d.montoFijo, 'Monto fijo') : (previo ? previo.montoFijo : ''),
+      fondo: d.fondo !== undefined ? texto_(d.fondo, 120) : (previo ? (previo.fondo || '') : '') };
+    if (c.fondo === c.concepto) c.fondo = '';
     if (previo) lista[lista.indexOf(previo)] = c; else lista.push(c);
     guardarConceptos_(lista);
     var llenas = d.llenarAbiertos && c.recurrente && c.montoFijo !== '' ? llenarAbiertos_(c) : 0;
-    log_(previo ? 'CATÁLOGO · EDITAR' : 'CATÁLOGO · ALTA', '', c.tipo + ' · ' + c.concepto + (c.recurrente ? ' · recurrente' : '') + (c.montoFijo !== '' ? ' · monto fijo $' + c.montoFijo : '') + (llenas ? ' · ' + llenas + ' línea(s) del mes abierto con monto' : ''));
+    log_(previo ? 'CATÁLOGO · EDITAR' : 'CATÁLOGO · ALTA', '', c.tipo + ' · ' + c.concepto + (c.recurrente ? ' · recurrente' : '') + (c.montoFijo !== '' ? ' · monto fijo $' + c.montoFijo : '') + (c.fondo ? ' · se paga con ' + c.fondo : '') + (llenas ? ' · ' + llenas + ' línea(s) del mes abierto con monto' : ''));
     return estado_();
   });
 }
@@ -1036,7 +1064,7 @@ function prepararUsuarioNuevo_(email) {
 function rpcTabla_() {
   return {
     estado: api_estado_, version: api_version_, guardarMov: api_guardarMov_, borrarMov: api_borrarMov_,
-    agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
+    reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
     copiarAnterior: api_copiarAnterior_, cerrarMes: api_cerrarMes_, reabrirMes: api_reabrirMes_, generarMes: api_generarMes_,
     guardarConcepto: api_guardarConcepto_, borrarConcepto: api_borrarConcepto_, guardarCategoria: api_guardarCategoria_,
     borrarCategoria: api_borrarCategoria_, guardarConfig: api_guardarConfig_,
@@ -1471,6 +1499,63 @@ function fijarMontoCatalogo_(m) {
   return ' · se repite cada mes ($' + c.montoFijo + ')';
 }
 
+
+/* ============================================================
+   v2.11 · Reasignación entre conceptos del mismo mes
+   Pagar un concepto (a) con dinero de otro (de): «a» recibe un abono ligado
+   y «de» baja su monto del mes en esa cantidad (no es un abono, así el dinero
+   se cuenta una sola vez). Borrar el abono o la reasignación deshace ambos.
+   ============================================================ */
+function estatusTrasMonto_(m, abonos) {
+  if (abonos.some(function (a) { return a.movId === m.id; })) { recalcularMov_(m, abonos); return; }
+  var ap = aplicado_(m), liq = m.tipo === 'Ingreso' ? 'Cobrado' : 'Pagado';
+  if (m.abonado !== '' && m.monto !== '') { if (ap >= num_(m.monto) && ap > 0) m.estatus = liq; else if (m.estatus === liq) m.estatus = ap > 0 ? 'Parcial' : 'Pendiente'; }
+  m.actualizado = iso_(ahora_());
+}
+function api_reasignar_(d) {
+  return conLock_(function () {
+    var meses = revisarCandados_(), lista = mios_('Movimientos');
+    var de = lista.filter(function (x) { return x.id === d.deMovId; })[0], a = lista.filter(function (x) { return x.id === d.aMovId; })[0];
+    if (!de || !a) throw new Error('Ese movimiento ya no existe.');
+    if (de.id === a.id) throw new Error('Elige un concepto distinto.');
+    if (de.mes !== a.mes) throw new Error('Los dos conceptos deben ser del mismo mes.');
+    if (de.tipo !== 'Gasto' || a.tipo !== 'Gasto') throw new Error('Solo se puede relacionar entre gastos.');
+    editable_(de.mes, meses);
+    if (de.origen === 'tarjeta') throw new Error('El pago de una tarjeta se calcula con sus compras; no se puede tomar dinero de ahí.');
+    if (de.monto === '') throw new Error('Captura primero el monto de ' + de.concepto + '.');
+    var v = campoNum_(d.monto, 'Monto');
+    if (v === '' || v <= 0) throw new Error('El monto debe ser mayor a cero.');
+    var disp = r2_(num_(de.monto) - aplicado_(de));
+    if (v > disp + 0.005) throw new Error(de.concepto + ' solo tiene $' + disp.toFixed(2) + ' disponibles para tomar.');
+    var abonos = mios_('Abonos'), ahora = iso_(ahora_());
+    if (!abonos.some(function (x) { return x.movId === a.id; }) && aplicado_(a) > 0)
+      abonos.push({ id: uid_(), movId: a.id, fecha: (a.actualizado || ahora).slice(0, 10), monto: r2_(aplicado_(a)), nota: 'Registrado antes del historial', creado: ahora });
+    var f = texto_(d.fecha, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) f = hoyStr_();
+    var nota = texto_(d.nota, 200), rid = uid_(), aid = uid_();
+    abonos.push({ id: aid, movId: a.id, fecha: f, monto: v, nota: 'Tomado de ' + de.concepto + (nota ? ' · ' + nota : ''), creado: ahora, reasId: rid });
+    de.monto = r2_(num_(de.monto) - v);
+    recalcularMov_(a, abonos); estatusTrasMonto_(de, abonos);
+    var rs = mios_('Reasignaciones');
+    rs.push({ id: rid, mes: de.mes, deMovId: de.id, aMovId: a.id, abonoId: aid, monto: v, fecha: f, nota: nota, creado: ahora });
+    guardarMios_('Abonos', abonos); guardarMios_('Movimientos', lista); guardarMios_('Reasignaciones', rs);
+    log_('REASIGNACIÓN', de.mes, a.concepto + ' pagado con $' + v + ' de ' + de.concepto + ' (' + f + ')');
+    return estado_();
+  });
+}
+function api_borrarReasignacion_(id) {
+  return conLock_(function () {
+    var rs = mios_('Reasignaciones'), r = rs.filter(function (x) { return x.id === id; })[0];
+    if (!r) throw new Error('Esa relación ya no existe.');
+    if (mios_('Abonos').some(function (a) { return a.id === r.abonoId; })) borrarAbonoInt_(r.abonoId);
+    else {
+      var meses = revisarCandados_(), lista = mios_('Movimientos'), de = lista.filter(function (x) { return x.id === r.deMovId; })[0];
+      if (de) { editable_(de.mes, meses); de.monto = r2_(num_(de.monto) + num_(r.monto)); estatusTrasMonto_(de, mios_('Abonos')); guardarMios_('Movimientos', lista); }
+      guardarMios_('Reasignaciones', rs.filter(function (x) { return x.id !== id; }));
+      log_('REASIGNACIÓN ELIMINADA', r.mes, '$' + num_(r.monto));
+    }
+    return estado_();
+  });
+}
 /* Gastos Juances · Réplica local (v2.8)
    Ejecuta en el teléfono las mismas reglas del servidor sobre una copia de tus datos,
    para que el cambio aparezca al instante. Luego se envía a Google en segundo plano. */
@@ -1488,7 +1573,7 @@ function replicaEjecutar(S, fn, args) {
   var e = S.yo.email, cl = function (l) { return (l || []).map(function (r) { var o = JSON.parse(JSON.stringify(r)); o.usuario = e; return o; }); };
   __DB = {
     Movimientos: cl(S.movimientos), Meses: cl(S.meses), Conceptos: cl(S.conceptos), Categorias: cl(S.categorias), Abonos: cl(S.abonos),
-    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes),
+    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes), Reasignaciones: cl(S.reasignaciones),
     UConfig: [{ usuario: e, clave: 'minutosReapertura', valor: String(S.config && S.config.minutosReapertura || '30') }, { usuario: e, clave: 'umbralJusto', valor: String(S.config && S.config.umbralJusto || '1000') }],
     Usuarios: [{ email: e, nombre: S.yo.nombre || '', rol: 'Usuario', activo: 'Sí' }], Bitacora: [], Config: [], Dispositivos: [], Notificaciones: [], Sesiones: []
   };
@@ -1588,9 +1673,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.11.0', f: '21 dic 2026', c: ['Pagar un concepto con dinero de otro: al registrar un abono eliges «Se tomó del dinero de…» o «Este dinero se usó para pagar…»; el pagado recibe el abono y el otro baja su monto del mes, así el dinero se cuenta una sola vez', 'Ambos quedan ligados: borrar uno deshace el otro, y el historial de cada concepto lo muestra', 'Catálogo: «Se paga normalmente con» deja la opción ya elegida cada mes', 'El comprobante de abonos muestra lo usado para otros conceptos'] },
   { v: '2.10.0', f: '21 dic 2026', c: ['Comprobante de abonos: demuestra los pagos parciales de un concepto con cada abono (fecha, nota y monto), el saldo después de cada uno y lo que queda por pagar', 'Sello «PAGO PARCIAL» o «LIQUIDADO» y botón Compartir imagen para WhatsApp', 'Por concepto desde su registro (botón bajo el historial de abonos) o eligiendo varios conceptos por categoría', 'Un solo botón «Comprobantes» en Mes con Entrega en efectivo, Comprobante de abonos y Exportar PDF del mes'] },
   { v: '2.9.1', f: '11 dic 2026', c: ['Comprobante de pago más claro para quien recibe: por concepto Debía, Ya pagado antes, Pago de hoy y Queda por pagar, acomodados como resta', 'Barra por concepto: lo ya pagado, el pago de hoy y lo que falta', 'Recuadro final: se debía en total, pagado en total (antes y hoy) y queda por pagar', 'Etiquetas «Liquidado» y «Pago parcial»'] },
   { v: '2.9.0', f: '11 dic 2026', c: ['Entrega en efectivo (en Mes): eliges los pendientes del mes abierto, el monto sugerido es lo que falta y lo puedes cambiar, y ves el total en vivo', 'Al registrar la entrega se guarda un abono en cada concepto con la nota «Entrega en efectivo»', 'Comprobante con el sello «ENTREGADO EN EFECTIVO», fecha y hora, cada concepto como «Liquidado» o «Abono parcial · resta $X» y el total', 'Compartir imagen: se abre WhatsApp u otra app para enviarlo como evidencia; en PC se descarga el PNG'] },
@@ -1643,7 +1729,7 @@ async function rpcRaw(fn, args, extra){
    El cambio se aplica al instante en el teléfono con las mismas reglas del servidor (réplica),
    y se manda a Google por detrás, en orden. La cola se guarda en el teléfono: si no hay señal
    o se cierra la app, se envía después. Si Google rechaza algo, se restaura lo que hay en Google. */
-const LOCALES = new Set(['guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
+const LOCALES = new Set(['reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
 const COLA = { l: (() => { try { return JSON.parse(localStorage.getItem('gj_cola') || '[]'); } catch(e) { return []; } })(), enviando: false, t: null, fallas: 0, soloMemoria: false };
 function guardarCola(){ try { localStorage.setItem('gj_cola', JSON.stringify(COLA.l)); COLA.soloMemoria = false; } catch(e) { if (!COLA.soloMemoria) toast('Hay comprobantes grandes en espera: no cierres la app hasta que se envíen.', true); COLA.soloMemoria = true; } }
 const replicaLista = () => window.MODO === 'pwa' && typeof replicaEjecutar === 'function' && S && S.yo && Array.isArray(S.movimientos);
@@ -2133,6 +2219,20 @@ function closeSheet(){ $('#ov').classList.remove('on'); $('#sheet').classList.re
 function toast(msg, bad){ const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toast.h); toast.h = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), bad ? 4200 : 2200); }
 const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
 
+/* v2.11 · Relacionar un abono con otro concepto del mismo mes */
+function relacionHTML(m){
+  const mismos = (S.movimientos || []).filter(x => x.mes === m.mes && x.tipo === 'Gasto' && x.id !== m.id);
+  const fuentes = mismos.filter(x => x.origen !== 'tarjeta' && x.monto !== '' && saldo(x) > 0.005);
+  const destinos = mismos.filter(x => x.monto === '' || saldo(x) > 0.005);
+  const esFuente = m.origen !== 'tarjeta' && m.monto !== '' && saldo(m) > 0.005;
+  if (!fuentes.length && !(esFuente && destinos.length)) return '';
+  const cat = (S.conceptos || []).find(c => c.tipo === 'Gasto' && c.concepto === m.concepto), fondo = cat && cat.fondo ? fuentes.find(x => x.concepto === cat.fondo) : null;
+  return `<div class="relbox"><label>¿De dónde sale el dinero?</label><select id="aRel">
+    <option value="">De este mismo concepto (abono normal)</option>
+    ${fuentes.length ? `<optgroup label="Se tomó del dinero de…">${fuentes.map(x => `<option value="de:${x.id}" ${fondo && fondo.id === x.id ? 'selected' : ''}>${esc(x.concepto)} · disponible ${fmt(saldo(x), true)}</option>`).join('')}</optgroup>` : ''}
+    ${esFuente && destinos.length ? `<optgroup label="Este dinero se usó para pagar…">${destinos.map(x => `<option value="para:${x.id}">${esc(x.concepto)}${x.monto !== '' ? ' · resta ' + fmt(saldo(x), true) : ''}</option>`).join('')}</optgroup>` : ''}
+  </select>${fondo ? `<div class="hint"><span>Elegido por el catálogo: ${esc(m.concepto)} se paga normalmente con ${esc(fondo.concepto)}.</span></div>` : ''}</div>`;
+}
 function sheetMov(m, tipoNuevo){
   const nuevo = !m; const tipo = m ? m.tipo : tipoNuevo;
   m = m || { mes: UI.mes, tipo, concepto:'', categoria:'', dia:'', monto:'', mesAnterior:'', abonado:'', estatus:'', notas:'' };
@@ -2143,6 +2243,8 @@ function sheetMov(m, tipoNuevo){
   const G = tipo === 'Gasto', L = G ? {ab:'Pagado', liq:'Liquidar saldo', ab1:'Abono'} : {ab:'Recibido', liq:'Cobrar saldo', ab1:'Cobro'};
   const abs = nuevo ? [] : (S.abonos || []).filter(a => a.movId === m.id).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
   const previo = !abs.length && aplicado(m) > 0 ? aplicado(m) : 0;
+  const reasDe = nuevo ? [] : (S.reasignaciones || []).filter(r => r.deMovId === m.id).sort((a, b) => a.fecha < b.fecha ? -1 : 1), totReas = sum(reasDe, r => n(r.monto));
+  const movPorId = id => (S.movimientos || []).find(x => x.id === id);
   const hoyS = new Date().toISOString().slice(0, 10);
   const sd = saldo(m);
   openSheet(`
@@ -2161,6 +2263,7 @@ function sheetMov(m, tipoNuevo){
       ${nuevo ? `<div class="f"><label>${L.ab} inicial</label><input id="mAb" inputmode="decimal" value="" ${dis} placeholder="$0"></div>`
         : `<div class="f"><label>${L.ab} · saldo</label><div class="ro num">${fmt(aplicado(m), true)} <span class="mut">· ${m.monto === '' ? '—' : sd < 0 ? 'pagado de más ' + fmt(-sd, true) : fmt(sd, true)}</span></div></div>`}
     </div>
+    ${totReas > 0.005 ? `<div class="mut" style="font-size:12.5px;margin:-6px 0 12px">Monto original ${fmt(n(m.monto) + totReas, true)} · usado para otros conceptos <b style="color:#9A6A0E">−${fmt(totReas, true)}</b></div>` : ''}
     ${ed && m.origen !== 'tarjeta' && m.origen !== 'transferido' && !tarjetaDeConcepto(m.concepto) ? (() => { const cf = S.conceptos.find(x => x.tipo === tipo && x.concepto === m.concepto), ya = cf && cf.recurrente && cf.montoFijo !== '' && cf.montoFijo != null && m.monto !== '' && n(cf.montoFijo) === n(m.monto);
       return ya ? `<div class="f"><div class="hint"><span>Se repite cada mes con ${fmt(cf.montoFijo)} (catálogo).</span></div></div>`
         : `<label class="check" style="margin:2px 0 10px"><input type="checkbox" id="mRep"><span>Repetir este monto los siguientes meses${cf && cf.montoFijo !== '' && cf.montoFijo != null ? ' <span class="mut">(hoy ' + fmt(cf.montoFijo) + ')</span>' : ''}</span></label>`; })() : ''}
@@ -2168,10 +2271,12 @@ function sheetMov(m, tipoNuevo){
     ${!nuevo ? `<div class="f"><label>Historial de ${G ? 'abonos' : 'cobros'}</label>
       <div class="abonos">
         ${previo ? `<div class="abr"><span>Registrado antes del historial</span><b class="num">${fmt(previo, true)}</b><span></span></div>` : ''}
-        ${abs.map(a => `<div class="abr"><span>${new Date(a.fecha + 'T12:00').toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'})}${a.nota ? ' · ' + esc(a.nota) : ''}</span><b class="num">${fmt(a.monto, true)}</b>${ed ? `<button class="x" data-act="delAbono" data-id="${a.id}" aria-label="Eliminar">✕</button>` : '<span></span>'}</div>`).join('')}
+        ${abs.map(a => `<div class="abr"><span>${new Date(a.fecha + 'T12:00').toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'})}${a.nota ? ' · ' + esc(a.nota) : ''}${a.reasId ? ' <i class="tagl">ligado</i>' : ''}</span><b class="num">${fmt(a.monto, true)}</b>${ed ? `<button class="x" data-act="delAbono" data-id="${a.id}" data-lig="${a.reasId ? 1 : ''}" aria-label="Eliminar">✕</button>` : '<span></span>'}</div>`).join('')}
+        ${reasDe.map(r => { const o = movPorId(r.aMovId); return `<div class="abr usado"><span>${new Date(r.fecha + 'T12:00').toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'})} · Usado para ${esc(o ? o.concepto : 'otro concepto')}${r.nota ? ' · ' + esc(r.nota) : ''} <i class="tagl">ligado</i></span><b class="num">−${fmt(r.monto, true)}</b>${ed ? `<button class="x" data-act="delReas" data-id="${r.id}" aria-label="Deshacer">✕</button>` : '<span></span>'}</div>`; }).join('')}
         ${!abs.length && !previo ? `<div class="abr mut"><span>Sin ${G ? 'abonos' : 'cobros'} registrados</span></div>` : ''}
         ${ed ? `<div class="abadd"><input id="aMonto" inputmode="decimal" placeholder="Monto" value="${m.monto !== '' && sd > 0 ? Math.round(sd * 100) / 100 : ''}"><input id="aFecha" type="date" value="${hoyS}"><button class="btn sm dark" data-act="addAbono">Agregar</button></div>
           <input id="aNota" class="abnota" placeholder="Nota (opcional): transferencia, efectivo, tarjeta…">
+          ${G ? relacionHTML(m) : ''}
           ${m.monto !== '' && sd > 0 ? `<div class="hint"><button data-act="liquidarMov">${L.liq} (${fmt(sd, true)})</button></div>` : ''}` : ''}
         ${G && abs.length && editable(m.mes) ? `<div class="hint"><button data-act="abUno" data-id="${m.id}">🧾 Comprobante de abonos</button></div>` : ''}
       </div></div>` : ''}
@@ -2300,10 +2405,12 @@ function sheetCon(c){
     ${tj ? `<div class="f"><div class="hint"><span>Es el pago de la tarjeta ${esc(tj.nombre)}: su monto se arma solo con las compras de Planes.</span></div></div>` : `<div class="f" id="cFijoBox"><label>Monto fijo (opcional)</label><input id="cFijo" inputmode="decimal" value="${esc(c.montoFijo == null ? '' : c.montoFijo)}" placeholder="Vacío = lo capturas cada mes">
       <div class="hint"><span>Cada mes nuevo trae la línea con este monto y su día de pago. Si un mes cambia, edita solo esa línea.</span></div>
       ${sinMonto.length ? `<label class="check" style="margin-top:8px"><input type="checkbox" id="cLlenar" checked><span>Llenar también ${sinMonto.length === 1 ? 'la línea sin monto' : 'las ' + sinMonto.length + ' líneas sin monto'} de ${[...new Set(sinMonto.map(m => etq(m.mes)))].join(', ')}</span></label>` : ''}</div>`}
+    ${c.tipo === 'Gasto' && !tj ? `<div class="f"><label>Se paga normalmente con (opcional)</label><select id="cFondo"><option value="">Con su propio dinero</option>${[...new Set(S.conceptos.filter(x => x.tipo === 'Gasto' && x.concepto !== c.concepto && !tarjetaDeConcepto(x.concepto)).map(x => x.concepto))].sort((a, b) => a.localeCompare(b)).map(x => `<option ${c.fondo === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      <div class="hint"><span>Al registrar su pago, «Se tomó del dinero de» ya saldrá con este concepto elegido.</span></div></div>` : ''}
     <div class="row2"><div class="f"><label>Vigente desde</label><input id="cDesde" type="month" value="${esc(c.desde)}"></div><div class="f"><label>Vigente hasta</label><input id="cHasta" type="month" value="${esc(c.hasta)}"></div></div>
     <div class="f"><label>Notas</label><input id="cNotas" value="${esc(c.notas)}"></div>
     <div class="acts">${nuevo ? '' : '<button class="btn danger" data-act="delCon">Eliminar</button>'}<button class="btn" data-act="submit">Guardar</button></div>`,
-    async () => { if (await call('guardarConcepto', { id: c.id, tipo: c.tipo, concepto: val('cNom'), categoria: val('cCat'), dia: val('cDia'), recurrente: $('#cRec').classList.contains('on'), desde: val('cDesde'), hasta: val('cHasta'), notas: val('cNotas'), ...($('#cFijo') ? { montoFijo: val('cFijo') } : {}), llenarAbiertos: !!($('#cLlenar') && $('#cLlenar').checked) })) { closeSheet(); toast('Catálogo actualizado'); } });
+    async () => { if (await call('guardarConcepto', { id: c.id, tipo: c.tipo, concepto: val('cNom'), categoria: val('cCat'), dia: val('cDia'), recurrente: $('#cRec').classList.contains('on'), desde: val('cDesde'), hasta: val('cHasta'), notas: val('cNotas'), ...($('#cFijo') ? { montoFijo: val('cFijo') } : {}), ...($('#cFondo') ? { fondo: val('cFondo') } : {}), llenarAbiertos: !!($('#cLlenar') && $('#cLlenar').checked) })) { closeSheet(); toast('Catálogo actualizado'); } });
   sheetCon.cur = c;
 }
 function sheetCat(cat){
@@ -2332,7 +2439,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -2425,9 +2532,15 @@ Object.assign(ACT, {
   alertas: () => sheetAlertas(),
   pagar: async (d, el) => { const m = S.movimientos.find(x => x.id === d.id); if (!m) return; if (!seguro(el, 'Pagar ' + fmt(saldo(m), true) + '?')) return;
     if (await call('liquidar', d.id)) { toast(m.concepto + ' pagado'); if ($('#sheet').classList.contains('on')) sheetAlertas(); } },
-  addAbono: async () => { const id = sheetMov.cur.id; if (await call('agregarAbono', id, val('aMonto'), val('aFecha'), val('aNota'))) { reabrirMovSheet(id); toast('Abono registrado'); } },
+  addAbono: async () => { const id = sheetMov.cur.id, rel = $('#aRel') ? val('aRel') : '';
+    if (rel) { const [k, otro] = rel.split(':'), o = S.movimientos.find(x => x.id === otro);
+      const d = { deMovId: k === 'de' ? otro : id, aMovId: k === 'de' ? id : otro, monto: val('aMonto'), fecha: val('aFecha'), nota: val('aNota') };
+      if (await call('reasignar', d)) { reabrirMovSheet(id); toast(k === 'de' ? 'Pagado con dinero de ' + (o ? o.concepto : 'otro concepto') : 'Usado para pagar ' + (o ? o.concepto : 'otro concepto')); }
+      return; }
+    if (await call('agregarAbono', id, val('aMonto'), val('aFecha'), val('aNota'))) { reabrirMovSheet(id); toast('Abono registrado'); } },
+  delReas: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿Deshacer?')) return; if (await call('borrarReasignacion', d.id)) { reabrirMovSheet(id); toast('Relación deshecha: cada concepto recupera su monto'); } },
   liquidarMov: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, 'Toca otra vez para liquidar')) return; if (await call('liquidar', id)) { reabrirMovSheet(id); toast('Liquidado'); } },
-  delAbono: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿?')) return; if (await call('borrarAbono', d.id)) { reabrirMovSheet(id); toast('Abono eliminado'); } },
+  delAbono: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿?')) return; if (await call('borrarAbono', d.id)) { reabrirMovSheet(id); toast(d.lig ? 'Abono eliminado: el otro concepto recupera su monto' : 'Abono eliminado'); } },
   vincular: () => sheetVincular(),
   logout: async (d, el) => { if (!seguro(el, 'Toca otra vez para salir')) return; try { await rpc('logout'); } catch(e) {} LS.del('gj_sesion'); LS.del('gj_cache'); LS.del('gj_push'); location.hash = ''; location.reload(); },
   activarPush: () => activarPush(),
@@ -2705,14 +2818,19 @@ async function compartirRecibo(){
    conceptos por categoría (menú Comprobantes). Solo el mes abierto y conceptos con abonos.
    Sello «PAGO PARCIAL» si queda saldo, «LIQUIDADO» si ya está cubierto. */
 function datosAbonos(m){
-  const abs = (S.abonos || []).filter(a => a.movId === m.id).sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
-  const orig = r2(n(m.monto)), sumAb = r2(sum(abs, a => n(a.monto))), pag = r2(aplicado(m)), previo = r2(Math.max(0, pag - sumAb));
+  const abs = (S.abonos || []).filter(a => a.movId === m.id);
+  /* v2.11 · Lo que salió de este concepto para pagar otro: baja el monto, no es abono */
+  const rs = (S.reasignaciones || []).filter(r => r.deMovId === m.id), reas = r2(sum(rs, r => n(r.monto)));
+  const orig = r2(n(m.monto) + reas), neto = r2(orig - reas), sumAb = r2(sum(abs, a => n(a.monto))), pag = r2(aplicado(m)), previo = r2(Math.max(0, pag - sumAb));
+  const ev = abs.map(a => ({ fecha: a.fecha, nota: a.nota || '', v: r2(n(a.monto)) }))
+    .concat(rs.map(r => { const o = (S.movimientos || []).find(x => x.id === r.aMovId); return { fecha: r.fecha, nota: 'Usado para ' + (o ? o.concepto : 'otro concepto') + (r.nota ? ' · ' + r.nota : ''), v: r2(n(r.monto)), usado: true }; }))
+    .sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
   const filas = []; let s = orig;
   if (previo > 0.005) { s = r2(s - previo); filas.push({ fecha: '', nota: 'Pagado antes del historial', v: previo, saldo: s }); }
-  abs.forEach(a => { s = r2(s - n(a.monto)); filas.push({ fecha: a.fecha, nota: a.nota || '', v: r2(n(a.monto)), saldo: s }); });
-  return { m, concepto: m.concepto, categoria: m.categoria || 'Sin categoría', orig, pag, queda: r2(Math.max(0, orig - pag)), demas: r2(Math.max(0, pag - orig)), n: abs.length, filas };
+  ev.forEach(e => { s = r2(s - e.v); filas.push(Object.assign(e, { saldo: s })); });
+  return { m, concepto: m.concepto, categoria: m.categoria || 'Sin categoría', orig, pag, reas, queda: r2(Math.max(0, neto - pag)), demas: r2(Math.max(0, pag - neto)), n: abs.length, filas };
 }
-const conAbonos = mes => (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && (S.abonos || []).some(a => a.movId === m.id));
+const conAbonos = mes => (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && ((S.abonos || []).some(a => a.movId === m.id) || (S.reasignaciones || []).some(r => r.deMovId === m.id)));
 const fCorta = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
 
 /* Menú único de comprobantes en Mes */
@@ -2752,7 +2870,7 @@ function abTotal(){
 }
 
 /* Vista del comprobante y PNG */
-function totalesAbonos(ds){ return { orig: r2(sum(ds, d => d.orig)), pag: r2(sum(ds, d => Math.min(d.orig, d.pag))), queda: r2(sum(ds, d => d.queda)), demas: r2(sum(ds, d => d.demas)), n: sum(ds, d => d.filas.length) }; }
+function totalesAbonos(ds){ return { orig: r2(sum(ds, d => d.orig)), reas: r2(sum(ds, d => d.reas || 0)), pag: r2(sum(ds, d => Math.min(d.orig - (d.reas || 0), d.pag))), queda: r2(sum(ds, d => d.queda)), demas: r2(sum(ds, d => d.demas)), n: sum(ds, d => d.filas.filter(f => !f.usado).length) }; }
 function comprobanteAbonos(ds, mes){
   const T = totalesAbonos(ds), liq = T.queda <= 0.005, cuando = new Date(), uno = ds.length === 1;
   const L = (t, v, cls) => `<div class="rl ${cls || ''}"><span>${t}</span><span class="num">${v}</span></div>`;
@@ -2761,15 +2879,15 @@ function comprobanteAbonos(ds, mes){
       <div class="rtop"><span>Gastos Juances</span><span>${esc(etqL(mes))}</span></div><div class="mut" style="font-size:12px;margin-top:2px">Comprobante de abonos</div>
       <div class="rcab"><div class="rtot"><small>${uno ? esc(ds[0].concepto) + ' · ' + esc(ds[0].categoria) : ds.length + ' conceptos'}</small><b class="num">${fmt(T.pag)}</b> <span class="mut" style="font-size:13px">pagados</span></div>
         <div class="rsello ${liq ? 'ok' : ''}"><b>${sello.split(' ')[0]}</b>${sello.split(' ')[1] ? '<b>' + sello.split(' ')[1] + '</b>' : ''}<small>${esc(cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase())}</small></div></div>
-      ${ds.map(d => { const pa = Math.min(100, d.pag / (d.orig || 1) * 100), lq = d.queda <= 0.005;
+      ${ds.map(d => { const pa = Math.min(100, (d.pag + (d.reas || 0)) / (d.orig || 1) * 100), lq = d.queda <= 0.005;
         return `<div class="rcon"><div class="rhd"><b>${uno ? 'Detalle de abonos' : esc(d.concepto)}</b><i class="${lq ? 'liq' : 'par'}">${lq ? 'Liquidado' : 'Pago parcial'}</i></div>
           ${uno ? '' : `<div class="mut" style="font-size:11.5px;margin:-4px 0 6px">${esc(d.categoria)}</div>`}
           <div class="rbar"><span class="hoy" style="width:${pa}%"></span></div>
           <div class="abt"><span>Fecha y nota</span><span>Abono</span><span>Saldo</span>
             <span><b>Monto del mes</b></span><span></span><span class="num"><b>${fmt(d.orig)}</b></span>
-            ${d.filas.map(f => `<span>${f.fecha ? '<b>' + fCorta(f.fecha) + '</b>' + (f.nota ? ' · ' : '') : ''}<em>${esc(f.nota)}</em></span><span class="num neg2">− ${fmt(f.v)}</span><span class="num">${fmt(Math.max(0, f.saldo))}</span>`).join('')}</div>
+            ${d.filas.map(f => `<span>${f.fecha ? '<b>' + fCorta(f.fecha) + '</b>' + (f.nota ? ' · ' : '') : ''}<em>${esc(f.nota)}</em></span><span class="num ${f.usado ? 'usado2' : 'neg2'}">− ${fmt(f.v)}</span><span class="num">${fmt(Math.max(0, f.saldo))}</span>`).join('')}</div>
           ${uno ? '' : L('Queda por pagar', fmt(lq ? 0 : d.queda), 'res ' + (lq ? 'liq' : 'par'))}</div>`; }).join('')}
-      <div class="rsum">${L(uno ? 'Monto del mes' : 'Monto total', fmt(T.orig))}${L('Pagado en ' + T.n + (T.n === 1 ? ' abono' : ' abonos'), '− ' + fmt(T.pag), 'pag')}${T.demas > 0.005 ? L('Pagado de más', fmt(T.demas), 'mut2') : ''}${L('Queda por pagar', fmt(T.queda), 'res ' + (liq ? 'liq' : 'par'))}</div>
+      <div class="rsum">${L(uno ? 'Monto del mes' : 'Monto total', fmt(T.orig))}${L('Pagado en ' + T.n + (T.n === 1 ? ' abono' : ' abonos'), '− ' + fmt(T.pag), 'pag')}${T.reas > 0.005 ? L('Usado para otros conceptos', '− ' + fmt(T.reas), 'usado2') : ''}${T.demas > 0.005 ? L('Pagado de más', fmt(T.demas), 'mut2') : ''}${L('Queda por pagar', fmt(T.queda), 'res ' + (liq ? 'liq' : 'par'))}</div>
       <div class="rpie">Generado el ${esc(cuando.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${esc((S.yo && (S.yo.nombre || S.yo.email)) || '')}</div>
     </div>
     <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="abCompartir">Compartir imagen</button></div>`);
@@ -2820,7 +2938,7 @@ function imagenAbonos(rec){
         if (H) { rr(W - P - tw, y + 26, tw, 44, 22); x.fillStyle = lq ? 'rgba(46,125,79,.14)' : 'rgba(200,138,18,.16)'; x.fill(); }
         txt(tag, W - P - tw + 16, y + 56, '700 24px ' + SANS, lq ? GRN : AMB);
         y += 72; if (!uno) { txt(d.categoria, P, y + 30, '400 26px ' + SANS, MUT); y += 44; }
-        const by = y + 14; if (H) { rr(P, by, W - 2 * P, 14, 7); x.fillStyle = '#F1E4C9'; x.fill(); x.save(); rr(P, by, W - 2 * P, 14, 7); x.clip(); x.fillStyle = GRN; x.fillRect(P, by, Math.min(1, d.pag / (d.orig || 1)) * (W - 2 * P), 14); x.restore(); }
+        const by = y + 14; if (H) { rr(P, by, W - 2 * P, 14, 7); x.fillStyle = '#F1E4C9'; x.fill(); x.save(); rr(P, by, W - 2 * P, 14, 7); x.clip(); x.fillStyle = GRN; x.fillRect(P, by, Math.min(1, (d.pag + (d.reas || 0)) / (d.orig || 1)) * (W - 2 * P), 14); x.restore(); }
         y = by + 14 + 50;
         txt('Fecha y nota', P, y, '600 24px ' + SANS, MUT); txt('Abono', cA, y, '600 24px ' + SANS, MUT, 'right'); txt('Saldo', cS, y, '600 24px ' + SANS, MUT, 'right'); y += 16;
         if (H) { x.fillStyle = '#EEEFF2'; x.fillRect(P, y, W - 2 * P, 2); } y += 44;
@@ -2830,18 +2948,19 @@ function imagenAbonos(rec){
           let X = P; if (f.fecha) { const fe = fCorta(f.fecha); txt(fe, X, y, '700 30px ' + SANS, INK); x.font = '700 30px ' + SANS; X += x.measureText(fe).width + 14; }
           x.font = '400 28px ' + SANS; const ls = dosLineas(x, f.nota || '', cA - 230 - X, cA - 230 - P);
           if (ls[0]) txt(ls[0], X, y, '400 28px ' + SANS, MUT);
-          txt('− ' + fmt(f.v), cA, y, '400 30px ' + SANS, RED, 'right'); txt(fmt(Math.max(0, f.saldo)), cS, y, '400 30px ' + SANS, INK, 'right');
+          txt('− ' + fmt(f.v), cA, y, '400 30px ' + SANS, f.usado ? AMB : RED, 'right'); txt(fmt(Math.max(0, f.saldo)), cS, y, '400 30px ' + SANS, INK, 'right');
           if (ls[1]) { y += 36; txt(ls[1], P, y, '400 28px ' + SANS, MUT); }
           y += 18;
         });
         if (!uno) { y += 40; if (H) { x.fillStyle = '#D9DAE0'; x.fillRect(W / 2, y - 34, W / 2 - P, 2); } fila(y, 'Queda por pagar', fmt(lq ? 0 : d.queda), { b: true, cl: INK, cr: lq ? GRN : AMB }); y += 18; }
         y += 34;
       });
-      y += 10; const nl = 3 + (T.demas > 0.005 ? 1 : 0), bh = 44 * nl + 50;
+      y += 10; const nl = 3 + (T.demas > 0.005 ? 1 : 0) + (T.reas > 0.005 ? 1 : 0), bh = 44 * nl + 50;
       if (H) { rr(P, y, W - 2 * P, bh, 20); x.strokeStyle = INK; x.lineWidth = 3; x.stroke(); }
       let ty = y + 56; const tx = { x: P + 30, xr: W - P - 30 };
       fila(ty, uno ? 'Monto del mes' : 'Monto total', fmt(T.orig), tx); ty += 44;
       fila(ty, 'Pagado en ' + T.n + (T.n === 1 ? ' abono' : ' abonos'), '− ' + fmt(T.pag), Object.assign({ cr: GRN }, tx)); ty += 44;
+      if (T.reas > 0.005) { fila(ty, 'Usado para otros conceptos', '− ' + fmt(T.reas), Object.assign({ cr: AMB }, tx)); ty += 44; }
       if (T.demas > 0.005) { fila(ty, 'Pagado de más', fmt(T.demas), tx); ty += 44; }
       if (H) { x.fillStyle = INK; x.fillRect(P + 30, ty - 32, W - 2 * P - 60, 2); }
       fila(ty + 8, 'Queda por pagar', fmt(T.queda), Object.assign({ b: true, s: 34, cl: INK, cr: liq ? GRN : AMB }, tx));
