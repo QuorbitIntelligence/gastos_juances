@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.11.0 -->
+<!-- Gastos Juances v2.11.1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -438,6 +438,9 @@ a.btn{text-decoration:none}
 .relbox select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
 .abr .tagl{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:20px;background:rgba(122,62,157,.12);color:#7A3E9D;margin-left:4px}
 .abr.usado b{color:#9A6A0E}.usado2{color:#9A6A0E}
+.row .st .lig{display:block;font-size:11px;font-weight:600;color:#7A3E9D;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.row .st .lig.ancho{display:none}
+@media(min-width:760px){.row .st .pcon{display:none}.row .st .lig.ancho{display:block}.row .st .lig{white-space:normal}}
 </style>
 </head>
 <body>
@@ -1673,9 +1676,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.11.1', f: '21 dic 2026', c: ['En la lista del mes, el concepto pagado con dinero de otro dice «Pagado · con …» (o «Parcial · con …»)', 'El concepto de donde salió el dinero muestra «−$X pagó …» y su monto original («de $3,000»)', 'Si el concepto pagado no tenía monto, toma lo pagado como monto y queda Pagado'] },
   { v: '2.11.0', f: '21 dic 2026', c: ['Pagar un concepto con dinero de otro: al registrar un abono eliges «Se tomó del dinero de…» o «Este dinero se usó para pagar…»; el pagado recibe el abono y el otro baja su monto del mes, así el dinero se cuenta una sola vez', 'Ambos quedan ligados: borrar uno deshace el otro, y el historial de cada concepto lo muestra', 'Catálogo: «Se paga normalmente con» deja la opción ya elegida cada mes', 'El comprobante de abonos muestra lo usado para otros conceptos'] },
   { v: '2.10.0', f: '21 dic 2026', c: ['Comprobante de abonos: demuestra los pagos parciales de un concepto con cada abono (fecha, nota y monto), el saldo después de cada uno y lo que queda por pagar', 'Sello «PAGO PARCIAL» o «LIQUIDADO» y botón Compartir imagen para WhatsApp', 'Por concepto desde su registro (botón bajo el historial de abonos) o eligiendo varios conceptos por categoría', 'Un solo botón «Comprobantes» en Mes con Entrega en efectivo, Comprobante de abonos y Exportar PDF del mes'] },
   { v: '2.9.1', f: '11 dic 2026', c: ['Comprobante de pago más claro para quien recibe: por concepto Debía, Ya pagado antes, Pago de hoy y Queda por pagar, acomodados como resta', 'Barra por concepto: lo ya pagado, el pago de hoy y lo que falta', 'Recuadro final: se debía en total, pagado en total (antes y hoy) y queda por pagar', 'Etiquetas «Liquidado» y «Pago parcial»'] },
@@ -2037,16 +2041,24 @@ function vMes(){
   </div>
   ${body}`;
 }
+/* v2.11.1 · Indicadores de pago ligado en la lista del mes */
+function ligasDe(m){
+  const rs = S.reasignaciones || [], nom = id => { const o = S.movimientos.find(x => x.id === id); return o ? o.concepto : 'otro concepto'; };
+  const de = rs.filter(r => r.aMovId === m.id), para = rs.filter(r => r.deMovId === m.id);
+  const uniq = l => [...new Set(l)];
+  const dN = uniq(de.map(r => nom(r.deMovId))), pN = uniq(para.map(r => nom(r.aMovId))), pT = r2(sum(para, r => n(r.monto)));
+  return { con: dN.length ? (dN.length === 1 ? dN[0] : dN.length + ' conceptos') : '', para: pN.length ? (pN.length === 1 ? pN[0] : pN.length + ' conceptos') : '', paraT: pT };
+}
 function itemHTML(m){
-  const s = semaforo(m), ap = aplicado(m), sd = saldo(m), sinM = m.monto === '';
-  const meta = [m.categoria, n(m.dia) ? 'día ' + n(m.dia) : '', sinM && m.mesAnterior !== '' ? 'ant. ' + fmt(m.mesAnterior) : '', !sinM && sd !== 0 && s.k !== 'ok' ? 'saldo ' + fmt(sd) : '', !sinM && sd < 0 ? 'pagado de más ' + fmt(-sd) : '', m.notas ? '✎' : '', comprobantesDe(m.id).length ? '📎' + comprobantesDe(m.id).length : '', (() => { const t = tarjetaDeConcepto(m.concepto); if (!t) return ''; const l = msiDelMes(t, m.mes); return l.length ? 'incluye ' + l.length + (l.length === 1 ? ' cargo ' : ' cargos ') + fmt(sum(l, x => x.i.men)) : ''; })()].filter(Boolean).join(' · ');
+  const s = semaforo(m), ap = aplicado(m), sd = saldo(m), sinM = m.monto === '', lg = ligasDe(m);
+  const meta = [m.categoria, n(m.dia) ? 'día ' + n(m.dia) : '', sinM && m.mesAnterior !== '' ? 'ant. ' + fmt(m.mesAnterior) : '', !sinM && lg.paraT > 0 ? 'de ' + fmt(n(m.monto) + lg.paraT) : '', !sinM && sd !== 0 && s.k !== 'ok' ? 'saldo ' + fmt(sd) : '', !sinM && sd < 0 ? 'pagado de más ' + fmt(-sd) : '', m.notas ? '✎' : '', comprobantesDe(m.id).length ? '📎' + comprobantesDe(m.id).length : '', (() => { const t = tarjetaDeConcepto(m.concepto); if (!t) return ''; const l = msiDelMes(t, m.mes); return l.length ? 'incluye ' + l.length + (l.length === 1 ? ' cargo ' : ' cargos ') + fmt(sum(l, x => x.i.men)) : ''; })()].filter(Boolean).join(' · ');
   return `<button class="row" data-act="editMov" data-id="${m.id}">
     <span class="con">${esc(m.concepto)}${m.origen === 'transferido' ? '<span class="tag">Transf.</span>' : ''}${PENDSET.has(m.id) ? '<i class="pendico" title="Aún no se envía a Google">⟳</i>' : ''}</span>
     <span class="meta">${esc(meta)}</span>
     <span class="cat">${esc(m.categoria)}</span><span class="dia num">${n(m.dia) || ''}</span>
     <span class="mon num">${sinM ? '—' : fmt(m.monto, true)}</span>
     <span class="pag num">${ap ? fmt(ap, true) : '—'}</span><span class="sal num">${sinM ? '' : fmt(Math.max(0, sd), true)}</span>
-    <span class="st"><span class="pill c-${s.c}">${s.t.replace(/^[●○◐✔➜] /, '')}</span></span>
+    <span class="st"><span class="pill c-${s.c}">${s.t.replace(/^[●○◐✔➜] /, '')}${lg.con && (s.k === 'ok' || s.k === 'parcial') ? '<span class="pcon"> · con ' + esc(lg.con) + '</span>' : ''}</span>${lg.con ? `<span class="lig ${s.k === 'ok' || s.k === 'parcial' ? 'ancho' : ''}">⇄ con ${esc(lg.con)}</span>` : ''}${lg.para ? `<span class="lig">⇄ −${fmt(lg.paraT)} pagó ${esc(lg.para)}</span>` : ''}</span>
   </button>`;
 }
 /* v2.6 · Orden de la lista del mes */
@@ -2535,6 +2547,11 @@ Object.assign(ACT, {
   addAbono: async () => { const id = sheetMov.cur.id, rel = $('#aRel') ? val('aRel') : '';
     if (rel) { const [k, otro] = rel.split(':'), o = S.movimientos.find(x => x.id === otro);
       const d = { deMovId: k === 'de' ? otro : id, aMovId: k === 'de' ? id : otro, monto: val('aMonto'), fecha: val('aFecha'), nota: val('aNota') };
+      /* v2.11.1 · Si el concepto pagado no tiene monto, toma lo pagado como su monto para quedar Pagado */
+      const dest = S.movimientos.find(x => x.id === d.aMovId), v = n(d.monto);
+      if (dest && dest.monto === '' && v > 0 && editable(dest.mes)) {
+        if (!await call('guardarMov', { id: dest.id, mes: dest.mes, tipo: dest.tipo, concepto: dest.concepto, categoria: dest.categoria, dia: dest.dia, monto: String(r2(aplicado(dest) + v)), abonado: dest.abonado, estatus: dest.estatus, notas: dest.notas, mesAnterior: dest.mesAnterior })) return;
+      }
       if (await call('reasignar', d)) { reabrirMovSheet(id); toast(k === 'de' ? 'Pagado con dinero de ' + (o ? o.concepto : 'otro concepto') : 'Usado para pagar ' + (o ? o.concepto : 'otro concepto')); }
       return; }
     if (await call('agregarAbono', id, val('aMonto'), val('aFecha'), val('aNota'))) { reabrirMovSheet(id); toast('Abono registrado'); } },
