@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.11.1 -->
+<!-- Gastos Juances v2.12.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -441,6 +441,72 @@ a.btn{text-decoration:none}
 .row .st .lig{display:block;font-size:11px;font-weight:600;color:#7A3E9D;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .row .st .lig.ancho{display:none}
 @media(min-width:760px){.row .st .pcon{display:none}.row .st .lig.ancho{display:block}.row .st .lig{white-space:normal}}
+
+/* v2.12 · Comparativo */
+:root{--barc:#C9CCD2}
+@media (prefers-color-scheme:dark){:root{--barc:#4A4E57}}
+.sec .acum{font-size:11.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);margin-left:auto}
+.sec .acum b{color:#185FA5;font-weight:700}.sec .acum b.neg{color:var(--neg)}
+svg.cmp{width:100%;height:auto;display:block;max-height:240px}
+svg.cmp .cbase{stroke:var(--line);stroke-width:1}
+svg.cmp .cg{cursor:pointer}
+svg.cmp .cb{transform-box:fill-box;transform-origin:bottom;animation:cbUp .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cbUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){svg.cmp .cb{animation:none}}
+svg.cmp .cv{font-size:9.5px;font-weight:600;fill:var(--muted)}
+svg.cmp .cv.cvp{fill:var(--accent)}
+svg.cmp .cm{font-size:11px;font-weight:700;text-anchor:middle;fill:var(--ink);letter-spacing:.04em}
+svg.cmp .cl{fill:none;stroke:#185FA5;stroke-width:2;stroke-linejoin:round}
+svg.cmp .cp rect{fill:#E6F1FB}svg.cmp .cp text{font-size:9.5px;font-weight:700;text-anchor:middle;fill:#0C447C}
+svg.cmp .cp circle{fill:var(--card);stroke:#185FA5;stroke-width:2}
+svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.neg circle{stroke:var(--neg)}
+.legend .ldot{border-radius:50%!important;background:var(--card)!important;border:2px solid #185FA5;box-sizing:border-box}
+/* v2.12 · Meses como tarjetas */
+.mcards{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.mcards::-webkit-scrollbar{display:none}
+.mc{flex:none;min-width:74px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left;line-height:1.2}
+.mc b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+.mc small{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--faint)}
+.mc small svg{width:10px;height:10px}
+.mc.abierto small{color:var(--accent)}.mc.reabierto small{color:var(--warn)}
+.mc.on{background:var(--ink);border-color:var(--ink)}.mc.on b{color:var(--card)}.mc.on small{color:color-mix(in srgb,var(--card) 70%,transparent)}
+.mc.abierto.on{background:var(--accent);border-color:var(--accent)}.mc.abierto.on small,.mc.abierto.on b{color:#fff}
+.mc.reabierto.on{background:var(--warn);border-color:var(--warn)}.mc.reabierto.on small,.mc.reabierto.on b{color:#fff}
+.mc.gen{border:1.5px dashed var(--accent);background:transparent}.mc.gen b,.mc.gen small{color:var(--accent)}
+/* v2.12 · Pestañas de color */
+.mtabs{display:flex;gap:6px;margin-top:12px}
+.mt{flex:1 1 0;min-width:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-size:13.5px;font-weight:700;border:1.5px solid transparent;--c:var(--accent);color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 22%,transparent)}
+.mt svg{width:16px;height:16px;flex:none}
+.mt .cnt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--card);color:var(--c)}
+.mt.ing{--c:var(--pos)}.mt.cat{--c:#185FA5}
+@media (prefers-color-scheme:dark){.mt.cat{--c:#6FA8E8}}
+.mt .lc{display:none}
+@media(max-width:520px){.mt{font-size:12.5px;gap:4px;padding:9px 5px}.mt svg{width:14px;height:14px}.mt .lc{display:inline}.mt .ll{display:none}.mt .cnt{padding:1px 6px}}
+.mt.on{background:var(--c);color:#fff;border-color:var(--c)}.mt.on .cnt{background:rgba(255,255,255,.25);color:#fff}
+/* v2.12 · Filtros con punto de color */
+.chip.f{border-radius:20px;padding:5px 11px;gap:5px}
+.chip.f .fd{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.chip.f.k-pend .fd{background:#BA7517}.chip.f.k-vencido .fd{background:var(--neg)}.chip.f.k-ok .fd{background:var(--pos)}.chip.f.k-transf .fd{background:#7A3E9D}
+.chip.f.k-pend{border-color:color-mix(in srgb,#BA7517 35%,var(--line))}.chip.f.k-vencido{border-color:color-mix(in srgb,var(--neg) 35%,var(--line))}.chip.f.k-ok{border-color:color-mix(in srgb,var(--pos) 35%,var(--line))}
+.chip.f.on .fd{box-shadow:0 0 0 2px var(--card)}
+.chip.f .n{opacity:1;font-weight:700}
+/* v2.12 · Tarjeta física en Planes */
+.ghd.tfis{display:block;background:var(--tc);color:#fff;border-radius:14px;margin:8px 8px 0;width:calc(100% - 16px);padding:14px 16px 12px;position:relative;overflow:hidden;min-height:150px}
+.ghd.tfis::after{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.grupo.tj>.ghd.tfis{background:color-mix(in srgb,var(--tc) 88%,#000)}
+.grupo.tj:has(.tfis){border-top:0}
+.tf-top{display:flex;align-items:center;gap:10px}
+.tf-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#F3D98B,#C9A548);flex:none}
+.tf-nm{font-size:15px;font-weight:700;letter-spacing:.02em}
+.tf-mid{display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px}
+.tf-mid small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.tf-mid > span:first-child > b{font-size:26px;font-weight:700;line-height:1.1}
+.tf-ring{position:relative;width:62px;height:62px;flex:none;text-align:center}
+.tf-ring svg{width:62px;height:62px}
+.tf-ring .rbg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:6}.tf-ring .rfg{fill:none;stroke-width:6;stroke-linecap:round}
+.tf-ring b{position:absolute;left:0;right:0;top:17px;font-size:13px;font-weight:700}
+.tf-mid .tf-ring small{position:absolute;left:0;right:0;top:33px;font-size:7.5px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.85}
+.tf-bot{display:block;font-size:11.5px;opacity:.92;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1676,9 +1742,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.11.1';
+const APP_VERSION = '2.12.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.12.0', f: '22 dic 2026', c: ['Inicio: comparativo mensual con montos, línea de ahorro de cada mes (cobrado − pagado) y ahorro acumulado; las barras crecen al abrir y cada mes se abre con un toque', 'Mes: pestañas de color con ícono y contador (Gastos rojo, Ingresos verde, Por categoría azul)', 'Mes: filtros con punto de color por estado (pendiente ámbar, vencido rojo, pagado verde)', 'Mes: los meses son tarjetas con su estado (abierto, cerrado, reabierto) y el siguiente aparece punteado para generarlo', 'Planes: cada tarjeta se ve como tarjeta física en su color, con el adeudo grande y un anillo de uso del límite'] },
   { v: '2.11.1', f: '21 dic 2026', c: ['En la lista del mes, el concepto pagado con dinero de otro dice «Pagado · con …» (o «Parcial · con …»)', 'El concepto de donde salió el dinero muestra «−$X pagó …» y su monto original («de $3,000»)', 'Si el concepto pagado no tenía monto, toma lo pagado como monto y queda Pagado'] },
   { v: '2.11.0', f: '21 dic 2026', c: ['Pagar un concepto con dinero de otro: al registrar un abono eliges «Se tomó del dinero de…» o «Este dinero se usó para pagar…»; el pagado recibe el abono y el otro baja su monto del mes, así el dinero se cuenta una sola vez', 'Ambos quedan ligados: borrar uno deshace el otro, y el historial de cada concepto lo muestra', 'Catálogo: «Se paga normalmente con» deja la opción ya elegida cada mes', 'El comprobante de abonos muestra lo usado para otros conceptos'] },
   { v: '2.10.0', f: '21 dic 2026', c: ['Comprobante de abonos: demuestra los pagos parciales de un concepto con cada abono (fecha, nota y monto), el saldo después de cada uno y lo que queda por pagar', 'Sello «PAGO PARCIAL» o «LIQUIDADO» y botón Compartir imagen para WhatsApp', 'Por concepto desde su registro (botón bajo el historial de abonos) o eligiendo varios conceptos por categoría', 'Un solo botón «Comprobantes» en Mes con Entrega en efectivo, Comprobante de abonos y Exportar PDF del mes'] },
@@ -1961,12 +2028,9 @@ function vInicio(){
     ${kpi('Pendiente', fmt(T.pen, true), 'Por pagar')}
     ${kpi('Meses en déficit', def + ' de ' + S.meses.length, def ? 'Requieren atención' : 'Sin déficit', '', '', def ? 'bad' : 'ok')}
   </div>
-  <div class="sec">Comparativo mensual</div>
-  <div class="card">
-    <div class="chart">${cs.map(x => `<button class="ccol" data-act="openMes" data-m="${x.m.mes}">
-      <div class="cbars"><span style="height:${x.c.cobrado / max * 100}%;background:var(--faint)"></span><span style="height:${x.c.pagado / max * 100}%;background:var(--accent)"></span></div>
-      <small>${MC[+x.m.mes.slice(5) - 1]}</small></button>`).join('')}</div>
-    <div class="legend"><span><i style="background:var(--faint)"></i>Cobrado</span><span><i style="background:var(--accent)"></i>Pagado</span></div>
+  <div class="sec">Comparativo mensual <span class="acum">Ahorro acumulado <b class="num ${sum(cs, x => x.c.cobrado - x.c.pagado) < 0 ? 'neg' : ''}">${fmt(sum(cs, x => x.c.cobrado - x.c.pagado), true)}</b></span></div>
+  <div class="card">${graficaComparativo(cs, max)}
+    <div class="legend"><span><i style="background:var(--barc)"></i>Cobrado</span><span><i style="background:var(--accent)"></i>Pagado</span><span><i class="ldot"></i>Ahorro del mes</span></div>
   </div>
   <div class="sec">Meses <button class="link" data-act="generar">Generar ${etq(sig)} →</button></div>
   <div class="tbl">${cs.slice().reverse().map(({m, c}) => { const s = semMes(c); return `
@@ -1985,10 +2049,43 @@ function banner(mes){
   return `<div class="banner b-closed"><div class="tx"><b>Mes cerrado</b>${m.cerradoEn ? fechaHora(m.cerradoEn) + ' · ' : ''}solo lectura</div><button class="btn sm ghost" data-act="reabrir">Reabrir</button></div>`;
 }
 
+/* v2.12 · Comparativo mensual: barras con monto y línea de ahorro del mes */
+const TI = {
+  gas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
+  ing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>',
+  cat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>' };
+function graficaComparativo(cs, max){
+  const N = cs.length, paso = 84, W = Math.max(330, N * paso + 20), base = 178, alto = 92, bw = 20;
+  const ah = cs.map(x => r2(x.c.cobrado - x.c.pagado)), mA = Math.max(1, ...ah.map(Math.abs));
+  const k = v => v >= 1000 ? '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : '$' + Math.round(v);
+  const x0 = i => (W - N * paso) / 2 + i * paso + paso / 2;
+  const yA = v => 52 - v / mA * 22;
+  const pts = cs.map((x, i) => [x0(i), yA(ah[i])]);
+  return `<svg class="cmp" viewBox="0 0 ${W} 200" role="img" aria-label="Cobrado, pagado y ahorro por mes">
+    <line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" class="cbase"/>
+    ${cs.map((x, i) => { const cx = x0(i), h1 = Math.max(2, x.c.cobrado / max * alto), h2 = Math.max(2, x.c.pagado / max * alto), d = i * .1;
+      return `<g class="cg" data-act="openMes" data-m="${x.m.mes}"><rect x="${cx - paso / 2 + 4}" y="0" width="${paso - 8}" height="200" fill="transparent"/>
+        <rect class="cb" style="animation-delay:${d}s" x="${cx - bw - 2}" y="${base - h1}" width="${bw}" height="${h1}" rx="4" fill="var(--barc)"/>
+        <rect class="cb" style="animation-delay:${d + .06}s" x="${cx + 2}" y="${base - h2}" width="${bw}" height="${h2}" rx="4" fill="var(--accent)"/>
+        <text x="${cx - 3}" y="${base - h1 - 5}" class="cv" text-anchor="end">${k(x.c.cobrado)}</text><text x="${cx + 3}" y="${base - h2 - 5}" class="cv cvp" text-anchor="start">${k(x.c.pagado)}</text>
+        <text x="${cx}" y="195" class="cm">${MC[+x.m.mes.slice(5) - 1]}</text></g>`; }).join('')}
+    ${N > 1 ? `<polyline class="cl" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>` : ''}
+    ${pts.map((p, i) => { const neg = ah[i] < 0, t = (neg ? '−' : '+') + k(Math.abs(ah[i])), w = t.length * 6 + 12;
+      return `<g class="cp ${neg ? 'neg' : ''}"><rect x="${p[0] - w / 2}" y="${p[1] - 25}" width="${w}" height="16" rx="8"/><text x="${p[0]}" y="${p[1] - 13.5}">${t}</text><circle cx="${p[0]}" cy="${p[1]}" r="4"/></g>`; }).join('')}
+  </svg>`;
+}
+/* v2.12 · Tarjetas de meses: estado visible y el siguiente para generar */
+function mesesHTML(mes){
+  const ult = S.meses[S.meses.length - 1].mes, sig = sumarMes(ult, 1);
+  const est = m => m.estado === 'CERRADO' ? ['cerrado', 'cerrado'] : m.estado === 'REABIERTO' ? ['reabierto', 'reabierto'] : ['abierto', 'abierto'];
+  return `<div class="mcards">${S.meses.map(m => { const [c, t] = est(m);
+    return `<button class="mc ${c} ${m.mes === mes ? 'on' : ''}" data-act="selMes" data-m="${m.mes}"><b>${etq(m.mes)}</b><small>${c === 'cerrado' ? LOCK : c === 'reabierto' ? UNLOCK : ''}${t}</small></button>`; }).join('')}
+    ${puedeEditar() ? `<button class="mc gen" data-act="generar"><b>${etq(sig)}</b><small>＋ generar</small></button>` : ''}</div>`;
+}
 function vMes(){
   if (!UI.mes) return vInicio();
   const mes = UI.mes, c = calc(mes), ed = editable(mes) && puedeEditar();
-  const chips = S.meses.map(m => `<button class="chip ${m.mes === mes ? 'on' : ''}" data-act="selMes" data-m="${m.mes}">${etq(m.mes)} ${lockIcon(m)}</button>`).join('');
+
   const s = semMes(c);
   let body = '';
   if (UI.tipo === 'Categorias') body = vCategoriasMes(c);
@@ -2005,7 +2102,7 @@ function vMes(){
     const cnt = k => base.filter(m => { const s2 = semaforo(m).k; return k === 'todos' || (k === 'pend' ? enPend(s2) : s2 === k); }).length;
     const vis = items.length;
     body = `
-      <div class="filters">${F.map(([k, t]) => `<button class="chip f ${UI.filtro === k ? 'on' : ''}" data-act="filtro" data-k="${k}">${t} <span class="n">${cnt(k)}</span></button>`).join('')}</div>
+      <div class="filters">${F.map(([k, t]) => `<button class="chip f k-${k} ${UI.filtro === k ? 'on' : ''}" data-act="filtro" data-k="${k}">${k === 'todos' ? '' : '<i class="fd"></i>'}${t} <span class="n">${cnt(k)}</span></button>`).join('')}</div>
  <label class="search">${IC.search}<input id="q" placeholder="Buscar concepto, categoría o nota" value="${esc(UI.q)}" autocomplete="off"></label>
       ${selOrden()}
       <div class="rows">
@@ -2016,7 +2113,7 @@ function vMes(){
   }
   const ult = S.meses[S.meses.length - 1].mes === mes;
   return `
-  <div class="chips">${chips}</div>
+  ${mesesHTML(mes)}
   ${banner(mes)}
   <div class="kpis">
     ${kpi('Ingreso esperado', fmt(c.esperado, true), 'Total presupuestado')}
@@ -2033,11 +2130,11 @@ function vMes(){
     <span><b class="num ${c.vencidos ? 'neg' : ''}">${c.vencidos}</b> vencidos · <b class="num">${c.porVencer}</b> por vencer</span></div>
   ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido:</b> ${excedidos(mes).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
   ${cercanos(mes).length ? `<div class="notice near"><span style="flex:1"><b>Cerca del límite:</b> ${cercanos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
-  <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="comprobantes">Comprobantes ▾</button>${ult ? `<button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="generar">Generar ${etq(sumarMes(mes, 1))} →</button>` : ''}</div>
-  <div class="seg" style="margin-top:12px">
-    <button class="${UI.tipo === 'Gasto' ? 'on' : ''}" data-act="tipo" data-t="Gasto">Gastos <span class="num" style="color:var(--faint)">${c.gas.length}</span></button>
-    <button class="${UI.tipo === 'Ingreso' ? 'on' : ''}" data-act="tipo" data-t="Ingreso">Ingresos <span class="num" style="color:var(--faint)">${c.ing.length}</span></button>
-    <button class="${UI.tipo === 'Categorias' ? 'on' : ''}" data-act="tipo" data-t="Categorias">Por categoría</button>
+  <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="comprobantes">Comprobantes ▾</button></div>
+  <div class="mtabs">
+    <button class="mt gas ${UI.tipo === 'Gasto' ? 'on' : ''}" data-act="tipo" data-t="Gasto">${TI.gas}Gastos <span class="cnt num">${c.gas.length}</span></button>
+    <button class="mt ing ${UI.tipo === 'Ingreso' ? 'on' : ''}" data-act="tipo" data-t="Ingreso">${TI.ing}Ingresos <span class="cnt num">${c.ing.length}</span></button>
+    <button class="mt cat ${UI.tipo === 'Categorias' ? 'on' : ''}" data-act="tipo" data-t="Categorias">${TI.cat}<span class="ll">Por categoría</span><span class="lc">Categorías</span> <span class="cnt num">${new Set(c.gas.concat(c.ing).map(m => m.categoria || 'Sin categoría')).size}</span></button>
   </div>
   ${body}`;
 }
@@ -3213,6 +3310,11 @@ function resumenDeudaHTML(D){
     <div class="leyenda">Avance: <i style="background:#C8102E"></i>inicio <i style="background:#C88A12"></i>a medio camino <i style="background:#2563A8"></i>por terminar <i style="background:#2E7D4F"></i>liquidado</div>
   </div>`;
 }
+/* v2.12 · Anillo de uso del límite en la tarjeta física */
+function anilloLim(p){
+  const v = Math.max(0, Math.min(1, p)), R = 22, C = 2 * Math.PI * R, col = v >= .7 ? '#FF9B9B' : v >= .4 ? '#FFD27A' : '#B8F0C8';
+  return `<span class="tf-ring"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" class="rbg"/><circle cx="28" cy="28" r="${R}" stroke="${col}" stroke-dasharray="${(C * v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)" class="rfg"/></svg><b class="num">${Math.round(p * 100)}%</b><small>del límite</small></span>`;
+}
 function vPlanes(){
   const D = datosPlanes(), { tj, dir } = D, msi = (S.planes || []).filter(esMsi), subs = (S.planes || []).filter(esSus);
   const orden = UI.planOrden || 'tarjeta', hoy = D.hoy, fd = f => f ? f.toLocaleDateString('es-MX', {day:'numeric', month:'short'}) : '—';
@@ -3241,11 +3343,10 @@ function vPlanes(){
       const pct = r.limite ? r.deuda / r.limite : 0, cls = !r.limite ? '' : pct >= .7 ? 'over' : pct >= .4 ? 'near' : 'okb';
       const otro = r.prox === hoy ? r.sig : hoy, linH = r.lineaHoy;
       return `<div class="grupo tj ${cls}" style="--tc:${c}">
-        <button class="ghd" data-act="editPlan" data-id="${t.id}">
-          <span class="gnm">${IC.card.replace('<svg', '<svg style="width:18px;height:18px;color:var(--tc)"')} ${esc(t.nombre)}${t.activo === 'No' ? ' <span class="tag" style="color:var(--faint)">Inactiva</span>' : ''}</span>
-          <span class="adeudo num">${fmt(r.deuda, true)}<small>adeudo</small></span>
-          <span class="gmeta">Corte ${n(t.diaCorte) || '—'} · pago ${n(t.diaPago) || '—'} · próximo corte ${fd(i.corte)} · ${r.vivas.length} ${r.vivas.length === 1 ? 'compra activa' : 'compras activas'}${r.subsV.length ? ' · ' + r.subsV.length + (r.subsV.length === 1 ? ' suscripción' : ' suscripciones') : ''}</span>
-          ${r.limite ? `<span class="gmeta num">Límite ${fmt(r.limite, true)} · usado ${Math.round(pct * 100)}% · disponible <b style="color:var(--ink)">${fmt(r.limite - r.deuda, true)}</b></span><span class="gbar"><span style="width:${Math.min(100, Math.round(pct * 100))}%"></span></span>` : ''}
+        <button class="ghd tfis" data-act="editPlan" data-id="${t.id}">
+          <span class="tf-top"><span class="tf-chip"></span><span class="tf-nm">${esc(t.nombre)}${t.activo === 'No' ? ' · inactiva' : ''}</span></span>
+          <span class="tf-mid"><span><small>Adeudo</small><b class="num">${fmt(r.deuda, true)}</b></span>${r.limite ? anilloLim(pct) : ''}</span>
+          <span class="tf-bot">Corte ${n(t.diaCorte) || '—'} · pago ${n(t.diaPago) || '—'} · próximo corte ${fd(i.corte)}<br>${r.vivas.length} ${r.vivas.length === 1 ? 'compra activa' : 'compras activas'}${r.subsV.length ? ' · ' + r.subsV.length + (r.subsV.length === 1 ? ' suscripción' : ' suscripciones') : ''}${r.limite ? ` · disponible <b class="num">${fmt(r.limite - r.deuda, true)}</b> de ${fmt(r.limite, true)}` : ''}</span>
         </button>
         <div class="proxbox"><span><small>Próximo pago${r.prox === hoy && !r.pagadoHoy ? ' · pendiente' : ''}</small>Vence ${fechaPagoTxt(t, r.prox)}</span><b class="num">${fmt(r.cargoProx, true)}</b></div>
         <div class="proxsub">${etq(otro)}: <b class="num">${fmt(r.cargo(otro), true)}</b>${otro === hoy && linH ? ' · ' + semaforo(linH).t.replace(/^[●○◐✔➜] /, '') : ''}${r.susMes ? ' · suscripciones ' + fmt(r.susMes, true) + '/mes' : ''}</div>
