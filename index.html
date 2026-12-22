@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.13.0 -->
+<!-- Gastos Juances v2.13.1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1787,9 +1787,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.13.1';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.13.1', f: '22 dic 2026', c: ['Ajustes: «Eliminados recientes» siempre visible, aunque todavía no hayas borrado nada'] },
   { v: '2.13.0', f: '22 dic 2026', c: ['Corrección: en la PC, la ventana de edición cerrada quedaba invisible en el centro de la pantalla y seguía recibiendo toques; un clic ahí podía tocar su botón «Eliminar» sin verlo. Ya no pasa', 'Deshacer: al eliminar un registro, plan, abono, concepto o categoría aparece «Deshacer» durante 10 segundos', 'Ajustes → Eliminados recientes: los últimos 15 borrados de este dispositivo, con botón Restaurar'] },
   { v: '2.12.0', f: '22 dic 2026', c: ['Inicio: comparativo mensual con montos, línea de ahorro de cada mes (cobrado − pagado) y ahorro acumulado; las barras crecen al abrir y cada mes se abre con un toque', 'Mes: pestañas de color con ícono y contador (Gastos rojo, Ingresos verde, Por categoría azul)', 'Mes: filtros con punto de color por estado (pendiente ámbar, vencido rojo, pagado verde)', 'Mes: los meses son tarjetas con su estado (abierto, cerrado, reabierto) y el siguiente aparece punteado para generarlo', 'Planes: cada tarjeta se ve como tarjeta física en su color, con el adeudo grande y un anillo de uso del límite'] },
   { v: '2.11.1', f: '21 dic 2026', c: ['En la lista del mes, el concepto pagado con dinero de otro dice «Pagado · con …» (o «Parcial · con …»)', 'El concepto de donde salió el dinero muestra «−$X pagó …» y su monto original («de $3,000»)', 'Si el concepto pagado no tenía monto, toma lo pagado como monto y queda Pagado'] },
@@ -2406,10 +2407,10 @@ async function restaurarPap(id){
   if (await call('restaurar', it.c, it.etiqueta)) { guardarPapelera(l.filter(x => x.id !== id)); toast('Restaurado: ' + it.etiqueta); render(); }
 }
 function papeleraHTML(){
-  const l = papelera(); if (!l.length) return '';
+  const l = papelera();
   return `<div class="sec">Eliminados recientes <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">en este dispositivo</span></div>
-  <div class="card papel">${l.map(it => `<div class="pp"><span><b>${esc(it.etiqueta)}</b><small>${new Date(it.fecha).toLocaleString('es-MX', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</small></span><button class="btn sm ghost" data-act="deshacer" data-id="${it.id}">Restaurar</button></div>`).join('')}
-  <div class="pp"><span class="mut" style="font-size:12px">Restaurar vuelve a poner el registro como estaba al borrarlo.</span><button class="btn sm ghost" data-act="papVaciar">Vaciar lista</button></div></div>`;
+  ${!l.length ? `<div class="card papel"><div class="pp"><span class="mut" style="font-size:12.5px">Aún no hay nada aquí. Cuando elimines un registro, abono, plan, concepto o categoría, aparecerá en esta lista para restaurarlo.</span></div></div>` : `<div class="card papel">${l.map(it => `<div class="pp"><span><b>${esc(it.etiqueta)}</b><small>${new Date(it.fecha).toLocaleString('es-MX', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</small></span><button class="btn sm ghost" data-act="deshacer" data-id="${it.id}">Restaurar</button></div>`).join('')}
+  <div class="pp"><span class="mut" style="font-size:12px">Restaurar vuelve a poner el registro como estaba al borrarlo.</span><button class="btn sm ghost" data-act="papVaciar">Vaciar lista</button></div></div>`}`;
 }
 function closeSheet(){ $('#ov').classList.remove('on'); $('#sheet').classList.remove('on'); sheetSubmit = null; UI.pend = [];
   /* v2.13 · Vaciar la ventana al cerrarla: ningún botón suyo queda activo aunque sea invisible */
