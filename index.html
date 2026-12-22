@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.12.0 -->
+<!-- Gastos Juances v2.13.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -507,6 +507,22 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 .tf-ring b{position:absolute;left:0;right:0;top:17px;font-size:13px;font-weight:700}
 .tf-mid .tf-ring small{position:absolute;left:0;right:0;top:33px;font-size:7.5px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.85}
 .tf-bot{display:block;font-size:11.5px;opacity:.92;line-height:1.5}
+
+/* v2.13 · La ventana cerrada no recibe toques */
+.sheet{visibility:hidden;pointer-events:none}
+.sheet.on{visibility:visible;pointer-events:auto;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.sheet:not(.on){transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s linear .25s}
+/* v2.13 · Deshacer y eliminados recientes */
+.undo{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,20px);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#16181D;color:#fff;border-radius:12px;padding:10px 10px 10px 14px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:all .2s}
+.undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undo button{flex:none;background:#fff;color:#C8102E;font-weight:700;border-radius:8px;padding:7px 12px;font-size:13px}
+
+.papel{padding:4px 14px}
+.papel .pp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.papel .pp:last-child{border-bottom:0}
+.papel .pp b{display:block;font-size:13.5px;font-weight:600}
+.papel .pp small{color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -514,6 +530,7 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 <div class="ov" id="ov" data-act="closeSheet"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
+<div class="undo" id="undo"></div>
 <div class="updm" id="updModal" role="dialog" aria-modal="true"><div class="ucard">
   <div class="ulogo"></div>
   <h2>Nueva versión disponible</h2>
@@ -537,7 +554,7 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.11.0';
+var API_VERSION = '2.13.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
   Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado'],
@@ -1133,7 +1150,7 @@ function prepararUsuarioNuevo_(email) {
 function rpcTabla_() {
   return {
     estado: api_estado_, version: api_version_, guardarMov: api_guardarMov_, borrarMov: api_borrarMov_,
-    reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
+    restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
     copiarAnterior: api_copiarAnterior_, cerrarMes: api_cerrarMes_, reabrirMes: api_reabrirMes_, generarMes: api_generarMes_,
     guardarConcepto: api_guardarConcepto_, borrarConcepto: api_borrarConcepto_, guardarCategoria: api_guardarCategoria_,
     borrarCategoria: api_borrarCategoria_, guardarConfig: api_guardarConfig_,
@@ -1625,6 +1642,34 @@ function api_borrarReasignacion_(id) {
     return estado_();
   });
 }
+
+/* ============================================================
+   v2.13 · Deshacer un borrado: vuelve a poner las filas que la app guardó
+   antes de eliminar (y quita las que el borrado hubiera creado).
+   Solo toca filas del propio usuario y respeta los meses cerrados.
+   ============================================================ */
+var RESTAURABLES_ = { Movimientos: ['id'], Abonos: ['id'], Planes: ['id'], Conceptos: ['id'], Reasignaciones: ['id'], Categorias: ['nombre', 'tipo'], Presupuestos: ['categoria', 'tipo'] };
+function llaveRest_(T, r) { return RESTAURABLES_[T].map(function (f) { return String(r[f] === undefined ? '' : r[f]); }).join('|'); }
+function api_restaurar_(cambios, etiqueta) {
+  return conLock_(function () {
+    if (!cambios || typeof cambios !== 'object') throw new Error('No hay nada que restaurar.');
+    var meses = revisarCandados_();
+    Object.keys(cambios).forEach(function (T) { if (!RESTAURABLES_[T]) throw new Error('No se puede restaurar «' + T + '».'); });
+    var mv = cambios.Movimientos ? (cambios.Movimientos.put || []) : [];
+    mv.forEach(function (m) { editable_(m.mes, meses); });
+    var n = 0;
+    Object.keys(cambios).forEach(function (T) {
+      var cols = TABLAS[T], put = (cambios[T].put || []).map(function (r) { var o = {}; cols.forEach(function (k) { if (k !== 'usuario') o[k] = r[k] === undefined || r[k] === null ? '' : r[k]; }); return o; });
+      var quitar = cambios[T].quitar || [], poner = {};
+      put.forEach(function (r) { poner[llaveRest_(T, r)] = true; });
+      var filas = mios_(T).filter(function (r) { var k = llaveRest_(T, r); return !poner[k] && quitar.indexOf(k) < 0; });
+      guardarMios_(T, filas.concat(put)); n += put.length;
+    });
+    if (cambios.Planes || cambios.Movimientos) sincronizarTarjetas_();
+    log_('RESTAURADO', '', texto_(etiqueta || 'Registro eliminado', 160) + ' · ' + n + (n === 1 ? ' fila' : ' filas'));
+    return estado_();
+  });
+}
 /* Gastos Juances · Réplica local (v2.8)
    Ejecuta en el teléfono las mismas reglas del servidor sobre una copia de tus datos,
    para que el cambio aparezca al instante. Luego se envía a Google en segundo plano. */
@@ -1742,9 +1787,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.13.0', f: '22 dic 2026', c: ['Corrección: en la PC, la ventana de edición cerrada quedaba invisible en el centro de la pantalla y seguía recibiendo toques; un clic ahí podía tocar su botón «Eliminar» sin verlo. Ya no pasa', 'Deshacer: al eliminar un registro, plan, abono, concepto o categoría aparece «Deshacer» durante 10 segundos', 'Ajustes → Eliminados recientes: los últimos 15 borrados de este dispositivo, con botón Restaurar'] },
   { v: '2.12.0', f: '22 dic 2026', c: ['Inicio: comparativo mensual con montos, línea de ahorro de cada mes (cobrado − pagado) y ahorro acumulado; las barras crecen al abrir y cada mes se abre con un toque', 'Mes: pestañas de color con ícono y contador (Gastos rojo, Ingresos verde, Por categoría azul)', 'Mes: filtros con punto de color por estado (pendiente ámbar, vencido rojo, pagado verde)', 'Mes: los meses son tarjetas con su estado (abierto, cerrado, reabierto) y el siguiente aparece punteado para generarlo', 'Planes: cada tarjeta se ve como tarjeta física en su color, con el adeudo grande y un anillo de uso del límite'] },
   { v: '2.11.1', f: '21 dic 2026', c: ['En la lista del mes, el concepto pagado con dinero de otro dice «Pagado · con …» (o «Parcial · con …»)', 'El concepto de donde salió el dinero muestra «−$X pagó …» y su monto original («de $3,000»)', 'Si el concepto pagado no tenía monto, toma lo pagado como monto y queda Pagado'] },
   { v: '2.11.0', f: '21 dic 2026', c: ['Pagar un concepto con dinero de otro: al registrar un abono eliges «Se tomó del dinero de…» o «Este dinero se usó para pagar…»; el pagado recibe el abono y el otro baja su monto del mes, así el dinero se cuenta una sola vez', 'Ambos quedan ligados: borrar uno deshace el otro, y el historial de cada concepto lo muestra', 'Catálogo: «Se paga normalmente con» deja la opción ya elegida cada mes', 'El comprobante de abonos muestra lo usado para otros conceptos'] },
@@ -1800,7 +1846,7 @@ async function rpcRaw(fn, args, extra){
    El cambio se aplica al instante en el teléfono con las mismas reglas del servidor (réplica),
    y se manda a Google por detrás, en orden. La cola se guarda en el teléfono: si no hay señal
    o se cierra la app, se envía después. Si Google rechaza algo, se restaura lo que hay en Google. */
-const LOCALES = new Set(['reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
+const LOCALES = new Set(['restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
 const COLA = { l: (() => { try { return JSON.parse(localStorage.getItem('gj_cola') || '[]'); } catch(e) { return []; } })(), enviando: false, t: null, fallas: 0, soloMemoria: false };
 function guardarCola(){ try { localStorage.setItem('gj_cola', JSON.stringify(COLA.l)); COLA.soloMemoria = false; } catch(e) { if (!COLA.soloMemoria) toast('Hay comprobantes grandes en espera: no cierres la app hasta que se envíen.', true); COLA.soloMemoria = true; } }
 const replicaLista = () => window.MODO === 'pwa' && typeof replicaEjecutar === 'function' && S && S.yo && Array.isArray(S.movimientos);
@@ -2249,6 +2295,7 @@ function vAjustes(){
     <span class="pill ${yo.rol === 'Administrador' ? 'c-bad' : 'c-gray'}">${yo.rol}</span>
   </div>
   <div class="acts" style="margin-top:8px"><button class="btn ghost" data-act="vincular">Vincular otro dispositivo</button><button class="btn ghost" data-act="logout">Cerrar sesión</button></div>
+  ${papeleraHTML()}
 
   <div class="sec">Notificaciones</div>
   <div class="card">
@@ -2324,7 +2371,49 @@ function openSheet(html, onSubmit){
   $('#sheet').innerHTML = '<div class="grab"></div>' + html; sheetSubmit = onSubmit;
   $('#ov').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').scrollTop = 0;
 }
-function closeSheet(){ $('#ov').classList.remove('on'); $('#sheet').classList.remove('on'); sheetSubmit = null; UI.pend = []; }
+/* v2.13 · Deshacer borrados: foto de las tablas antes, diferencia después */
+const UNDO_T = { Movimientos:'movimientos', Abonos:'abonos', Planes:'planes', Conceptos:'conceptos', Categorias:'categorias', Presupuestos:'presupuestos', Reasignaciones:'reasignaciones' };
+const UNDO_K = { Categorias:['nombre','tipo'], Presupuestos:['categoria','tipo'] };
+const llaveU = (T, r) => (UNDO_K[T] || ['id']).map(f => String(r[f] === undefined ? '' : r[f])).join('|');
+function fotoU(){ const o = {}; for (const T in UNDO_T) o[T] = JSON.parse(JSON.stringify(S[UNDO_T[T]] || [])); return o; }
+function difU(antes){
+  const c = {};
+  for (const T in UNDO_T) {
+    const desp = S[UNDO_T[T]] || [], mD = new Map(desp.map(r => [llaveU(T, r), JSON.stringify(r)])), mA = new Set(antes[T].map(r => llaveU(T, r)));
+    const put = antes[T].filter(r => mD.get(llaveU(T, r)) !== JSON.stringify(r)), quitar = desp.map(r => llaveU(T, r)).filter(k => !mA.has(k));
+    if (put.length || quitar.length) c[T] = { put, quitar };
+  }
+  return c;
+}
+const PAPK = () => 'gj_papelera:' + ((S && S.yo && S.yo.email) || '');
+function papelera(){ try { return JSON.parse(localStorage.getItem(PAPK()) || '[]'); } catch(e) { return []; } }
+function guardarPapelera(l){ try { localStorage.setItem(PAPK(), JSON.stringify(l.slice(0, 15))); } catch(e) {} }
+async function borrarCon(etiqueta, fn, ...args){
+  const antes = fotoU();
+  if (!await call(fn, ...args)) return false;
+  const c = difU(antes);
+  if (Object.keys(c).length) { const it = { id: Date.now().toString(36), etiqueta, fecha: new Date().toISOString(), c }; guardarPapelera([it].concat(papelera())); avisoDeshacer(it); }
+  else toast('Eliminado');
+  return true;
+}
+function avisoDeshacer(it){
+  const u = $('#undo'); u.innerHTML = `<span>Eliminado: ${esc(it.etiqueta)}</span><button data-act="deshacer" data-id="${it.id}">Deshacer</button>`;
+  u.classList.add('on'); clearTimeout(avisoDeshacer.t); avisoDeshacer.t = setTimeout(() => u.classList.remove('on'), 10000);
+}
+async function restaurarPap(id){
+  const l = papelera(), it = l.find(x => x.id === id); if (!it) { toast('Ya no está en eliminados recientes', true); return; }
+  $('#undo').classList.remove('on');
+  if (await call('restaurar', it.c, it.etiqueta)) { guardarPapelera(l.filter(x => x.id !== id)); toast('Restaurado: ' + it.etiqueta); render(); }
+}
+function papeleraHTML(){
+  const l = papelera(); if (!l.length) return '';
+  return `<div class="sec">Eliminados recientes <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">en este dispositivo</span></div>
+  <div class="card papel">${l.map(it => `<div class="pp"><span><b>${esc(it.etiqueta)}</b><small>${new Date(it.fecha).toLocaleString('es-MX', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</small></span><button class="btn sm ghost" data-act="deshacer" data-id="${it.id}">Restaurar</button></div>`).join('')}
+  <div class="pp"><span class="mut" style="font-size:12px">Restaurar vuelve a poner el registro como estaba al borrarlo.</span><button class="btn sm ghost" data-act="papVaciar">Vaciar lista</button></div></div>`;
+}
+function closeSheet(){ $('#ov').classList.remove('on'); $('#sheet').classList.remove('on'); sheetSubmit = null; UI.pend = [];
+  /* v2.13 · Vaciar la ventana al cerrarla: ningún botón suyo queda activo aunque sea invisible */
+  clearTimeout(closeSheet.t); closeSheet.t = setTimeout(() => { const sh = $('#sheet'); if (!sh.classList.contains('on')) sh.innerHTML = ''; }, 320); }
 function toast(msg, bad){ const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toast.h); toast.h = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), bad ? 4200 : 2200); }
 const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
 
@@ -2548,7 +2637,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -2609,17 +2698,17 @@ const ACT = {
   st: (d, el) => { const on = el.classList.contains('on'); el.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); if (!on) el.classList.add('on'); },
   liquidar: () => { const m = val('mMonto'); if (!m) return toast('Primero captura el monto', true); $('#mAb').value = m;
     document.querySelectorAll('#mSt button').forEach(b => b.classList.toggle('on', b.dataset.s === (sheetMov.cur.tipo === 'Gasto' ? 'Pagado' : 'Cobrado'))); },
-  delMov: async (d, el) => { if (!seguro(el)) return; if (await call('borrarMov', sheetMov.cur.id)) { closeSheet(); toast('Eliminado'); } },
+  delMov: async (d, el) => { if (!seguro(el)) return; const mm = sheetMov.cur; if (await borrarCon('Registro «' + mm.concepto + '» · ' + etq(mm.mes), 'borrarMov', mm.id)) closeSheet(); },
   copiarAnt: async () => { if (await call('copiarAnterior', UI.mes)) toast('Montos copiados del mes anterior'); },
   cerrar: () => sheetCerrar(), reabrir: () => sheetReabrir(), generar: () => sheetGenerar(),
   rmin: (d, el) => { el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
   editCon: d => sheetCon(S.conceptos.find(c => c.id === d.id)),
-  delCon: async (d, el) => { if (!seguro(el)) return; if (await call('borrarConcepto', sheetCon.cur.id)) { closeSheet(); toast('Eliminado del catálogo'); } },
+  delCon: async (d, el) => { if (!seguro(el)) return; if (await borrarCon('Concepto «' + sheetCon.cur.concepto + '» del catálogo', 'borrarConcepto', sheetCon.cur.id)) closeSheet(); },
   sw: (d, el) => el.classList.toggle('on'),
   newCat: () => sheetCat(null),
   editCat: d => sheetCat(S.categorias.find(c => c.nombre === d.nm && c.tipo === UI.catTipo)),
   swatch: (d, el) => { el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
-  delCat: async (d, el) => { if (!seguro(el)) return; if (await call('borrarCategoria', sheetCat.cur.nombre, sheetCat.cur.tipo)) { closeSheet(); toast('Categoría eliminada'); } },
+  delCat: async (d, el) => { if (!seguro(el)) return; if (await borrarCon('Categoría «' + sheetCat.cur.nombre + '»', 'borrarCategoria', sheetCat.cur.nombre, sheetCat.cur.tipo)) closeSheet(); },
   saveCfg: async () => { if (await call('guardarConfig', { minutosReapertura: val('cfgMin'), umbralJusto: val('cfgUmbral') })) toast('Ajustes guardados'); },
   pin: () => sheetPin(),
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); },
@@ -2630,6 +2719,7 @@ const ACT = {
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
+  if (el.closest('#sheet') && !$('#sheet').classList.contains('on')) return; /* v2.13 · ventana cerrada: ignorar */
   if (el.tagName === 'BUTTON' || el.dataset.act === 'closeSheet') e.preventDefault();
   const f = ACT[el.dataset.act]; if (f) f(el.dataset, el, e);
 });
@@ -2654,7 +2744,7 @@ Object.assign(ACT, {
     if (await call('agregarAbono', id, val('aMonto'), val('aFecha'), val('aNota'))) { reabrirMovSheet(id); toast('Abono registrado'); } },
   delReas: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿Deshacer?')) return; if (await call('borrarReasignacion', d.id)) { reabrirMovSheet(id); toast('Relación deshecha: cada concepto recupera su monto'); } },
   liquidarMov: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, 'Toca otra vez para liquidar')) return; if (await call('liquidar', id)) { reabrirMovSheet(id); toast('Liquidado'); } },
-  delAbono: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿?')) return; if (await call('borrarAbono', d.id)) { reabrirMovSheet(id); toast(d.lig ? 'Abono eliminado: el otro concepto recupera su monto' : 'Abono eliminado'); } },
+  delAbono: async (d, el) => { const id = sheetMov.cur.id; if (!seguro(el, '¿?')) return; const ab = (S.abonos || []).find(a => a.id === d.id), mv = sheetMov.cur; if (await borrarCon('Abono de ' + fmt(ab ? ab.monto : 0) + ' en «' + mv.concepto + '»', 'borrarAbono', d.id)) reabrirMovSheet(id); },
   vincular: () => sheetVincular(),
   logout: async (d, el) => { if (!seguro(el, 'Toca otra vez para salir')) return; try { await rpc('logout'); } catch(e) {} LS.del('gj_sesion'); LS.del('gj_cache'); LS.del('gj_push'); location.hash = ''; location.reload(); },
   activarPush: () => activarPush(),
@@ -3125,7 +3215,9 @@ Object.assign(ACT, {
   nuevoPlan: d => sheetPlan(null, d.t),
   planTipo: d => sheetPlan(null, d.t),
   editPlan: d => sheetPlan(S.planes.find(p => p.id === d.id)),
-  delPlan: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await call('borrarPlan', sheetPlan.cur.id)) { closeSheet(); toast('Eliminado'); } },
+  deshacer: d => restaurarPap(d.id),
+  papVaciar: (d, el) => { if (!seguro(el, '¿Vaciar?')) return; guardarPapelera([]); render(); },
+  delPlan: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await borrarCon('Plan «' + sheetPlan.cur.nombre + '»', 'borrarPlan', sheetPlan.cur.id)) closeSheet(); },
   verComp: d => { verComprobante.target = d.target; verComprobante(d.id); },
   volverDestino: d => reabrirDestino(d.id),
   efectivo: () => { UI.efe = null; sheetEfectivo(); },
