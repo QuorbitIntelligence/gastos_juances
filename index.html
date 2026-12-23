@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.13.1 -->
+<!-- Gastos Juances v2.14.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -523,6 +523,16 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 .papel .pp:last-child{border-bottom:0}
 .papel .pp b{display:block;font-size:13.5px;font-weight:600}
 .papel .pp small{color:var(--muted);font-size:11.5px}
+
+/* v2.14 · Arrastre de saldos */
+.tag.arr{background:color-mix(in srgb,#7A3E9D 12%,transparent);color:#7A3E9D}
+.arrbox{border:1px solid color-mix(in srgb,#7A3E9D 30%,var(--line));background:color-mix(in srgb,#7A3E9D 6%,var(--card));border-radius:10px;padding:10px 12px;margin:-2px 0 12px;font-size:13px}
+.arrbox b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#7A3E9D;margin-bottom:6px}
+.arrl{display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+.arrl .tt{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
+.arrbox small{display:block;color:var(--muted);margin-top:6px;font-size:11.5px}
+.btn.pasar{display:block;width:100%;text-align:left;white-space:normal;line-height:1.3;font-size:14px;padding:9px 10px;margin:-2px 0 12px;color:#7A3E9D;border-color:color-mix(in srgb,#7A3E9D 35%,var(--line))}
+.btn.pasar small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
 </style>
 </head>
 <body>
@@ -554,10 +564,10 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.13.0';
+var API_VERSION = '2.14.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
-  Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado'],
+  Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado', 'arrastre'],
   Meses: ['mes', 'estado', 'cerradoEn', 'reabiertoHasta', 'nota', 'usuario'],
   Conceptos: ['id', 'concepto', 'tipo', 'categoria', 'recurrente', 'dia', 'desde', 'hasta', 'notas', 'usuario', 'montoFijo', 'fondo'],
   Categorias: ['nombre', 'tipo', 'color', 'usuario'],
@@ -741,7 +751,8 @@ function api_guardarMov_(d) {
       mesAnterior: previo ? previo.mesAnterior : campoNum_(d.mesAnterior, 'Mes anterior'),
       abonado: tieneAbonos ? previo.abonado : campoNum_(d.abonado, tipo === 'Ingreso' ? 'Recibido' : 'Abonado'),
       estatus: estatus, notas: texto_(d.notas, 500),
-      origen: previo ? previo.origen : 'extra', actualizado: iso_(ahora_()), creado: previo ? (previo.creado || '') : iso_(ahora_())
+      origen: previo ? previo.origen : 'extra', actualizado: iso_(ahora_()), creado: previo ? (previo.creado || '') : iso_(ahora_()),
+      arrastre: previo ? (previo.arrastre || '') : ''
     };
     if (previo && previo.origen === 'tarjeta' && String(m.monto) !== String(previo.monto)) m.origen = 'manual';
     guardarMovRaw_(lista, m);
@@ -914,29 +925,39 @@ function api_generarMes_() {
     var lista = mios_('Movimientos');
     var prev = lista.filter(function (m) { return m.mes === ultimo; });
     var ahora = iso_(ahora_()), nuevos = [];
-    prev.forEach(function (m) {
-      if (m.tipo === 'Gasto' && m.estatus === 'Transferir' && saldo_(m) > 0) {
-        nuevos.push({ id: uid_(), mes: nuevo, tipo: 'Gasto', concepto: m.concepto, categoria: m.categoria, dia: m.dia,
-          monto: r2_(saldo_(m)), mesAnterior: '', abonado: '', estatus: '',
-          notas: 'Saldo de ' + etiqueta_(ultimo) + (m.notas ? ' · ' + m.notas : ''), origen: 'transferido', actualizado: ahora, creado: ahora });
-      }
-    });
+    /* v2.14 · Los saldos marcados «Transferir» se suman al renglón del mismo concepto del nuevo mes */
+    var arr = arrastresDe_(prev), usados = {};
     var nRec = 0;
     conceptos_().forEach(function (c) {
       if (!c.recurrente) return;
       if (c.desde && c.desde > nuevo) return;
       if (c.hasta && c.hasta < nuevo) return;
       var refs = prev.filter(function (m) { return m.concepto === c.concepto && m.tipo === c.tipo && m.origen !== 'transferido' && m.monto !== ''; });
-      var ant = refs.length ? r2_(refs.reduce(function (s, m) { return s + num_(m.monto); }, 0)) : '';
-      nuevos.push({ id: uid_(), mes: nuevo, tipo: c.tipo, concepto: c.concepto, categoria: c.categoria, dia: c.dia,
-        monto: (c.montoFijo !== '' && c.montoFijo !== undefined) ? c.montoFijo : '', mesAnterior: ant, abonado: '', estatus: '', notas: '', origen: 'catalogo', actualizado: ahora, creado: ahora });
+      var ant = refs.length ? r2_(refs.reduce(function (s, m) { return s + baseMov_(m); }, 0)) : '';
+      var fijo = (c.montoFijo !== '' && c.montoFijo !== undefined) ? c.montoFijo : '';
+      var nl = { id: uid_(), mes: nuevo, tipo: c.tipo, concepto: c.concepto, categoria: c.categoria, dia: c.dia,
+        monto: fijo, mesAnterior: ant, abonado: '', estatus: '', notas: '', origen: 'catalogo', actualizado: ahora, creado: ahora, arrastre: '' };
+      var k = c.tipo + '|' + c.concepto;
+      if (c.tipo === 'Gasto' && arr[k] && !usados[k] && !tarjetaConcepto_(c.concepto)) {
+        var base = fijo !== '' ? num_(fijo) : (ant !== '' ? num_(ant) : 0);
+        aplicarArrastre_(nl, base, arr[k]); usados[k] = true;
+      }
+      nuevos.push(nl);
       nRec++;
     });
+    Object.keys(arr).forEach(function (k) {
+      if (usados[k]) return;
+      var a = arr[k], p = a.ref;
+      var nl = { id: uid_(), mes: nuevo, tipo: 'Gasto', concepto: p.concepto, categoria: p.categoria, dia: p.dia, monto: '', mesAnterior: '',
+        abonado: '', estatus: '', notas: '', origen: 'transferido', actualizado: ahora, creado: ahora, arrastre: '' };
+      aplicarArrastre_(nl, 0, a); nuevos.push(nl);
+    });
+    var nTr = Object.keys(arr).length;
     guardarMios_('Movimientos', lista.concat(nuevos));
     meses.push({ mes: nuevo, estado: 'ABIERTO', cerradoEn: '', reabiertoHasta: '', nota: '' });
     guardarMios_('Meses', meses);
     sincronizarTarjetas_();
-    log_('GENERAR', nuevo, nRec + ' recurrentes del catálogo y ' + (nuevos.length - nRec) + ' saldos transferidos' + (ultimo ? ' de ' + etiqueta_(ultimo) : '') + '.');
+    log_('GENERAR', nuevo, nRec + ' recurrentes del catálogo y ' + nTr + ' saldos transferidos' + (ultimo ? ' de ' + etiqueta_(ultimo) : '') + ' (sumados a su concepto).');
     var st = estado_(); st.mesNuevo = nuevo; return st;
   });
 }
@@ -1150,7 +1171,7 @@ function prepararUsuarioNuevo_(email) {
 function rpcTabla_() {
   return {
     estado: api_estado_, version: api_version_, guardarMov: api_guardarMov_, borrarMov: api_borrarMov_,
-    restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
+    pasarSaldo: api_pasarSaldo_, restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
     copiarAnterior: api_copiarAnterior_, cerrarMes: api_cerrarMes_, reabrirMes: api_reabrirMes_, generarMes: api_generarMes_,
     guardarConcepto: api_guardarConcepto_, borrarConcepto: api_borrarConcepto_, guardarCategoria: api_guardarCategoria_,
     borrarCategoria: api_borrarCategoria_, guardarConfig: api_guardarConfig_,
@@ -1670,6 +1691,89 @@ function api_restaurar_(cambios, etiqueta) {
     return estado_();
   });
 }
+
+/* ============================================================
+   v2.14 · Arrastre de saldos al siguiente mes en un solo renglón
+   arrastre = JSON [{mes:'2026-12', monto:3000}, …] (lo que viene de meses anteriores).
+   El monto del renglón = base del mes + suma del arrastre. Los abonos pagan primero lo más viejo.
+   ============================================================ */
+function leerArrastre_(m) { try { var a = JSON.parse(m.arrastre || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.mes && num_(x.monto) > 0; }) : []; } catch (e) { return []; } }
+function baseMov_(m) { var s = leerArrastre_(m).reduce(function (t, x) { return t + num_(x.monto); }, 0); return r2_(Math.max(0, num_(m.monto) - s)); }
+function tarjetaConcepto_(con) { return mios_('Planes').some(function (p) { return p.tipo === 'Tarjeta' && (p.concepto === con || p.nombre === con); }); }
+/* Lo que queda pendiente de cada mes, pagando primero lo más viejo */
+function pendientePorMes_(m) {
+  var arr = leerArrastre_(m), comps = [];
+  if (!arr.length && m.origen === 'transferido') comps.push({ mes: sumarMes_(m.mes, -1), monto: num_(m.monto) });
+  else {
+    var resto = num_(m.monto);
+    arr.forEach(function (x) { var v = Math.min(resto, num_(x.monto)); if (v > 0) comps.push({ mes: x.mes, monto: v }); resto -= v; });
+    if (resto > 0.005) comps.push({ mes: m.mes, monto: resto });
+  }
+  var pag = aplicado_(m);
+  return comps.map(function (x) { var p = Math.min(pag, x.monto); pag -= p; return { mes: x.mes, monto: r2_(x.monto - p) }; }).filter(function (x) { return x.monto > 0.005; });
+}
+function juntarMeses_(l) {
+  var o = {}; l.forEach(function (x) { o[x.mes] = r2_((o[x.mes] || 0) + num_(x.monto)); });
+  return Object.keys(o).sort().map(function (k) { return { mes: k, monto: o[k] }; });
+}
+function arrastresDe_(movs) {
+  var arr = {};
+  movs.forEach(function (m) {
+    if (m.tipo !== 'Gasto' || m.estatus !== 'Transferir' || saldo_(m) <= 0) return;
+    var k = 'Gasto|' + m.concepto;
+    if (!arr[k]) arr[k] = { ref: m, l: [], notas: [] };
+    arr[k].l = arr[k].l.concat(pendientePorMes_(m));
+  });
+  Object.keys(arr).forEach(function (k) { arr[k].l = juntarMeses_(arr[k].l); });
+  return arr;
+}
+function textoIncluye_(l) {
+  var p = l.map(function (x) { return '$' + num_(x.monto).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' de ' + etiqueta_(x.mes); });
+  return 'Incluye ' + (p.length > 1 ? p.slice(0, -1).join(', ') + ' y ' + p[p.length - 1] : p[0]);
+}
+/* Suma el arrastre a un renglón: monto = base + arrastre, nota con el desglose */
+function aplicarArrastre_(nl, base, a) {
+  if (nl.estatus === 'Pagado' && nl.abonado === '' && nl.monto !== '') nl.abonado = num_(nl.monto);
+  var prevA = leerArrastre_(nl), todo = juntarMeses_(prevA.concat(a.l));
+  var b = nl.monto !== '' || prevA.length ? baseMov_(nl) : base;
+  nl.arrastre = JSON.stringify(todo);
+  nl.monto = r2_(b + todo.reduce(function (t, x) { return t + x.monto; }, 0));
+  var limpia = String(nl.notas || '').replace(/^Incluye [^·]*(· )?/, '').trim();
+  nl.notas = textoIncluye_(todo) + (limpia ? ' · ' + limpia : '');
+  if (nl.estatus === 'Pagado' || nl.estatus === 'Parcial') { var ab = num_(nl.abonado); nl.estatus = ab >= nl.monto ? 'Pagado' : ab > 0 ? 'Parcial' : 'Pendiente'; }
+}
+/* Pasar el saldo de un renglón al siguiente mes. Si ese mes ya existe, se suma de inmediato. */
+function api_pasarSaldo_(id) {
+  return conLock_(function () {
+    var meses = revisarCandados_(), lista = mios_('Movimientos');
+    var m = lista.filter(function (x) { return x.id === id; })[0];
+    if (!m) throw new Error('Ese movimiento ya no existe.');
+    if (m.tipo !== 'Gasto') throw new Error('Solo los gastos se pasan al siguiente mes.');
+    editable_(m.mes, meses);
+    if (m.monto === '' || saldo_(m) <= 0) throw new Error('Este concepto no tiene saldo pendiente.');
+    if (m.estatus === 'Transferir') throw new Error('Este saldo ya está marcado para pasar al siguiente mes.');
+    var sig = sumarMes_(m.mes, 1), existe = meses.some(function (x) { return x.mes === sig; });
+    m.estatus = 'Transferir'; m.actualizado = iso_(ahora_());
+    var det = '';
+    if (existe) {
+      editable_(sig, meses);
+      var a = arrastresDe_([m])['Gasto|' + m.concepto];
+      var dest = lista.filter(function (x) { return x.mes === sig && x.tipo === 'Gasto' && x.concepto === m.concepto && x.origen !== 'tarjeta'; })[0];
+      if (dest) aplicarArrastre_(dest, num_(dest.monto), a);
+      else {
+        dest = { id: uid_(), mes: sig, tipo: 'Gasto', concepto: m.concepto, categoria: m.categoria, dia: m.dia, monto: '', mesAnterior: '', abonado: '', estatus: '', notas: '',
+          origen: 'transferido', actualizado: iso_(ahora_()), creado: iso_(ahora_()), arrastre: '' };
+        aplicarArrastre_(dest, 0, a); lista.push(dest);
+      }
+      dest.actualizado = iso_(ahora_());
+      if (mios_('Abonos').some(function (x) { return x.movId === dest.id; })) recalcularMov_(dest, mios_('Abonos'));
+      det = ' · sumado a ' + etiqueta_(sig) + ' (total $' + dest.monto + ')';
+    } else det = ' · se sumará al generar ' + etiqueta_(sig);
+    guardarMios_('Movimientos', lista);
+    log_('TRANSFERIR', m.mes, m.concepto + ' · saldo $' + r2_(saldo_(m)) + det);
+    return estado_();
+  });
+}
 /* Gastos Juances · Réplica local (v2.8)
    Ejecuta en el teléfono las mismas reglas del servidor sobre una copia de tus datos,
    para que el cambio aparezca al instante. Luego se envía a Google en segundo plano. */
@@ -1787,9 +1891,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.13.1';
+const APP_VERSION = '2.14.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.14.0', f: '23 dic 2026', c: ['Saldos que pasan al siguiente mes en un solo renglón: lo que se debe se suma al mismo concepto del mes siguiente (por ejemplo, la pensión de enero llega con lo pendiente de diciembre)', 'La nota dice de qué meses viene: «Incluye $3,000 de Dic 2026 y $3,000 de Ene 2027»', 'Los abonos pagan primero lo más viejo; lo que falte se puede volver a pasar al siguiente mes', 'Botón «Pasar saldo a …» en cada gasto con saldo; si el siguiente mes ya existe, se suma de inmediato'] },
   { v: '2.13.1', f: '22 dic 2026', c: ['Ajustes: «Eliminados recientes» siempre visible, aunque todavía no hayas borrado nada'] },
   { v: '2.13.0', f: '22 dic 2026', c: ['Corrección: en la PC, la ventana de edición cerrada quedaba invisible en el centro de la pantalla y seguía recibiendo toques; un clic ahí podía tocar su botón «Eliminar» sin verlo. Ya no pasa', 'Deshacer: al eliminar un registro, plan, abono, concepto o categoría aparece «Deshacer» durante 10 segundos', 'Ajustes → Eliminados recientes: los últimos 15 borrados de este dispositivo, con botón Restaurar'] },
   { v: '2.12.0', f: '22 dic 2026', c: ['Inicio: comparativo mensual con montos, línea de ahorro de cada mes (cobrado − pagado) y ahorro acumulado; las barras crecen al abrir y cada mes se abre con un toque', 'Mes: pestañas de color con ícono y contador (Gastos rojo, Ingresos verde, Por categoría azul)', 'Mes: filtros con punto de color por estado (pendiente ámbar, vencido rojo, pagado verde)', 'Mes: los meses son tarjetas con su estado (abierto, cerrado, reabierto) y el siguiente aparece punteado para generarlo', 'Planes: cada tarjeta se ve como tarjeta física en su color, con el adeudo grande y un anillo de uso del límite'] },
@@ -1847,7 +1952,7 @@ async function rpcRaw(fn, args, extra){
    El cambio se aplica al instante en el teléfono con las mismas reglas del servidor (réplica),
    y se manda a Google por detrás, en orden. La cola se guarda en el teléfono: si no hay señal
    o se cierra la app, se envía después. Si Google rechaza algo, se restaura lo que hay en Google. */
-const LOCALES = new Set(['restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
+const LOCALES = new Set(['pasarSaldo', 'restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
 const COLA = { l: (() => { try { return JSON.parse(localStorage.getItem('gj_cola') || '[]'); } catch(e) { return []; } })(), enviando: false, t: null, fallas: 0, soloMemoria: false };
 function guardarCola(){ try { localStorage.setItem('gj_cola', JSON.stringify(COLA.l)); COLA.soloMemoria = false; } catch(e) { if (!COLA.soloMemoria) toast('Hay comprobantes grandes en espera: no cierres la app hasta que se envíen.', true); COLA.soloMemoria = true; } }
 const replicaLista = () => window.MODO === 'pwa' && typeof replicaEjecutar === 'function' && S && S.yo && Array.isArray(S.movimientos);
@@ -2193,11 +2298,24 @@ function ligasDe(m){
   const dN = uniq(de.map(r => nom(r.deMovId))), pN = uniq(para.map(r => nom(r.aMovId))), pT = r2(sum(para, r => n(r.monto)));
   return { con: dN.length ? (dN.length === 1 ? dN[0] : dN.length + ' conceptos') : '', para: pN.length ? (pN.length === 1 ? pN[0] : pN.length + ' conceptos') : '', paraT: pT };
 }
+/* v2.14 · Saldos arrastrados de meses anteriores */
+function arrTag(m){
+  const a = leerArrastre_(m);
+  if (a.length) return `<span class="tag arr">+ ${a.map(x => MC[+x.mes.slice(5) - 1]).join(', ')}</span>`;
+  return m.origen === 'transferido' ? '<span class="tag">Transf.</span>' : '';
+}
+function arrastreHTML(m){
+  const a = leerArrastre_(m); if (!a.length) return '';
+  const base = baseMov_(m), pend = pendientePorMes_(m), fm = x => fmt(x.monto, true) + ' de ' + etq(x.mes);
+  return `<div class="arrbox"><b>Este monto junta varios meses</b>
+    <div class="arrl">${a.map(x => `<span>${etq(x.mes)}</span><span class="num">${fmt(x.monto, true)}</span>`).join('')}${base > 0.005 ? `<span>${etq(m.mes)} (este mes)</span><span class="num">${fmt(base, true)}</span>` : ''}<span class="tt">Total</span><span class="num tt">${fmt(n(m.monto), true)}</span></div>
+    <small>${pend.length ? 'Falta: ' + pend.map(fm).join(' · ') + '. Los abonos pagan primero lo más viejo.' : 'Todo pagado.'}</small></div>`;
+}
 function itemHTML(m){
   const s = semaforo(m), ap = aplicado(m), sd = saldo(m), sinM = m.monto === '', lg = ligasDe(m);
   const meta = [m.categoria, n(m.dia) ? 'día ' + n(m.dia) : '', sinM && m.mesAnterior !== '' ? 'ant. ' + fmt(m.mesAnterior) : '', !sinM && lg.paraT > 0 ? 'de ' + fmt(n(m.monto) + lg.paraT) : '', !sinM && sd !== 0 && s.k !== 'ok' ? 'saldo ' + fmt(sd) : '', !sinM && sd < 0 ? 'pagado de más ' + fmt(-sd) : '', m.notas ? '✎' : '', comprobantesDe(m.id).length ? '📎' + comprobantesDe(m.id).length : '', (() => { const t = tarjetaDeConcepto(m.concepto); if (!t) return ''; const l = msiDelMes(t, m.mes); return l.length ? 'incluye ' + l.length + (l.length === 1 ? ' cargo ' : ' cargos ') + fmt(sum(l, x => x.i.men)) : ''; })()].filter(Boolean).join(' · ');
   return `<button class="row" data-act="editMov" data-id="${m.id}">
-    <span class="con">${esc(m.concepto)}${m.origen === 'transferido' ? '<span class="tag">Transf.</span>' : ''}${PENDSET.has(m.id) ? '<i class="pendico" title="Aún no se envía a Google">⟳</i>' : ''}</span>
+    <span class="con">${esc(m.concepto)}${arrTag(m)}${PENDSET.has(m.id) ? '<i class="pendico" title="Aún no se envía a Google">⟳</i>' : ''}</span>
     <span class="meta">${esc(meta)}</span>
     <span class="cat">${esc(m.categoria)}</span><span class="dia num">${n(m.dia) || ''}</span>
     <span class="mon num">${sinM ? '—' : fmt(m.monto, true)}</span>
@@ -2462,11 +2580,13 @@ function sheetMov(m, tipoNuevo){
       ${nuevo ? `<div class="f"><label>${L.ab} inicial</label><input id="mAb" inputmode="decimal" value="" ${dis} placeholder="$0"></div>`
         : `<div class="f"><label>${L.ab} · saldo</label><div class="ro num">${fmt(aplicado(m), true)} <span class="mut">· ${m.monto === '' ? '—' : sd < 0 ? 'pagado de más ' + fmt(-sd, true) : fmt(sd, true)}</span></div></div>`}
     </div>
+    ${nuevo ? '' : arrastreHTML(m)}
+    ${!nuevo && ed && tipo === 'Gasto' && m.monto !== '' && sd > 0.005 && m.estatus !== 'Transferir' ? `<button class="btn ghost block pasar" data-act="pasarSaldo" data-id="${m.id}">➜ Pasar saldo de ${fmt(sd, true)} a ${etq(sumarMes(m.mes, 1))}<small>${S.meses.some(x => x.mes === sumarMes(m.mes, 1)) ? 'Se suma ya a su renglón de ese mes' : 'Se suma a su renglón al generar ese mes'}</small></button>` : ''}
     ${totReas > 0.005 ? `<div class="mut" style="font-size:12.5px;margin:-6px 0 12px">Monto original ${fmt(n(m.monto) + totReas, true)} · usado para otros conceptos <b style="color:#9A6A0E">−${fmt(totReas, true)}</b></div>` : ''}
-    ${ed && m.origen !== 'tarjeta' && m.origen !== 'transferido' && !tarjetaDeConcepto(m.concepto) ? (() => { const cf = S.conceptos.find(x => x.tipo === tipo && x.concepto === m.concepto), ya = cf && cf.recurrente && cf.montoFijo !== '' && cf.montoFijo != null && m.monto !== '' && n(cf.montoFijo) === n(m.monto);
+    ${ed && m.origen !== 'tarjeta' && m.origen !== 'transferido' && !leerArrastre_(m).length && !tarjetaDeConcepto(m.concepto) ? (() => { const cf = S.conceptos.find(x => x.tipo === tipo && x.concepto === m.concepto), ya = cf && cf.recurrente && cf.montoFijo !== '' && cf.montoFijo != null && m.monto !== '' && n(cf.montoFijo) === n(m.monto);
       return ya ? `<div class="f"><div class="hint"><span>Se repite cada mes con ${fmt(cf.montoFijo)} (catálogo).</span></div></div>`
         : `<label class="check" style="margin:2px 0 10px"><input type="checkbox" id="mRep"><span>Repetir este monto los siguientes meses${cf && cf.montoFijo !== '' && cf.montoFijo != null ? ' <span class="mut">(hoy ' + fmt(cf.montoFijo) + ')</span>' : ''}</span></label>`; })() : ''}
-    ${m.mesAnterior !== '' ? `<div class="f"><div class="hint">Mes anterior: <b class="num">${fmt(m.mesAnterior)}</b>${ed ? '<button data-act="usarAnt">Usar este monto</button>' : ''}</div></div>` : ''}
+    ${m.mesAnterior !== '' && !leerArrastre_(m).length ? `<div class="f"><div class="hint">Mes anterior: <b class="num">${fmt(m.mesAnterior)}</b>${ed ? '<button data-act="usarAnt">Usar este monto</button>' : ''}</div></div>` : ''}
     ${!nuevo ? `<div class="f"><label>Historial de ${G ? 'abonos' : 'cobros'}</label>
       <div class="abonos">
         ${previo ? `<div class="abr"><span>Registrado antes del historial</span><b class="num">${fmt(previo, true)}</b><span></span></div>` : ''}
@@ -2584,7 +2704,7 @@ function sheetGenerar(){
   const rec = S.conceptos.filter(c => c.recurrente && (!c.desde || c.desde <= sig) && (!c.hasta || c.hasta >= sig)).length;
   const tr = ult ? S.movimientos.filter(m => m.mes === ult.mes && m.tipo === 'Gasto' && m.estatus === 'Transferir' && saldo(m) > 0) : [];
   openSheet(`<h2>Generar ${etqL(sig)}</h2>
-    <p class="lead">Se crea el mes con los conceptos recurrentes del catálogo y los saldos marcados como “Transferir”.</p>
+    <p class="lead">Se crea el mes con los conceptos recurrentes del catálogo. Los saldos marcados “Transferir” se suman a su mismo concepto del nuevo mes, con una nota de qué meses vienen.</p>
     <div class="kpis" style="margin-top:0">${kpi('Recurrentes', rec, 'del catálogo', 'brand', '↻')}${kpi('Transferidos', tr.length, tr.length ? fmt(sum(tr, saldo)) : 'ninguno', 'violet', '➜')}</div>
     ${ult && ult.estado !== 'CERRADO' ? `<div class="check">${etq(ult.mes)} sigue abierto. Puedes generar igual, o cerrarlo primero para mandar sus pendientes al nuevo mes.</div>` : ''}
     <div class="acts"><button class="btn ghost" data-act="closeSheet">Cancelar</button><button class="btn" data-act="submit">Generar</button></div>`,
@@ -2638,7 +2758,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -3217,6 +3337,9 @@ Object.assign(ACT, {
   planTipo: d => sheetPlan(null, d.t),
   editPlan: d => sheetPlan(S.planes.find(p => p.id === d.id)),
   deshacer: d => restaurarPap(d.id),
+  pasarSaldo: async (d, el) => { const m = S.movimientos.find(x => x.id === d.id), sig = sumarMes(m.mes, 1), ya = S.meses.some(x => x.mes === sig);
+    if (!seguro(el, 'Toca otra vez para pasar el saldo')) return;
+    if (await call('pasarSaldo', d.id)) { closeSheet(); toast(ya ? 'Saldo sumado a ' + m.concepto + ' de ' + etq(sig) : 'Se sumará a ' + etq(sig) + ' al generarlo'); } },
   papVaciar: (d, el) => { if (!seguro(el, '¿Vaciar?')) return; guardarPapelera([]); render(); },
   delPlan: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await borrarCon('Plan «' + sheetPlan.cur.nombre + '»', 'borrarPlan', sheetPlan.cur.id)) closeSheet(); },
   verComp: d => { verComprobante.target = d.target; verComprobante(d.id); },
