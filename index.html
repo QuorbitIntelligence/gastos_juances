@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.17.0 -->
+<!-- Gastos Juances v2.17.1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -545,6 +545,7 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 /* v2.17 · Comprobante de compra */
 .pbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pbtns .btn{flex:1 1 180px}
 .tjdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.tkl{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.tkl img{height:84px;border-radius:8px;border:1px solid var(--line);flex:none}.tkl span{flex:none;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px}
 </style>
 </head>
 <body>
@@ -1904,9 +1905,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.17.1';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.17.1', f: '28 dic 2026', c: ['Comprobante de compra: los tickets ya no van pegados dentro de la imagen; se mandan aparte en su tamaño original y la imagen indica cuántos van adjuntos, así se lee bien en WhatsApp'] },
   { v: '2.17.0', f: '28 dic 2026', c: ['Planes → Comprobante de compra: elige compras de una tarjeta y comparte una imagen con fecha, descripción, monto registrado, meses y mensualidad', 'Las fotos de los tickets adjuntos van en la imagen, bien visibles, y se comparten también los archivos originales', 'Sello «COMPRA REGISTRADA» con la fecha y total registrado'] },
   { v: '2.16.0', f: '28 dic 2026', c: ['Comprobantes → Aviso de adeudo: elige uno o varios gastos pendientes del mes, por categoría, y comparte una imagen con lo registrado, lo ya pagado y lo que se debe', 'Sello «ADEUDO REGISTRADO» con la fecha y total que se debe; no registra ningún pago'] },
   { v: '2.15.0', f: '28 dic 2026', c: ['Nuevo PDF del mes: tamaño carta, márgenes de 0.5 cm y letra de 8 puntos', 'Indicadores con barras de avance (cobrado, pagado, pendiente y balance) y barra del mes por estado (pagado, parcial, pendiente, vencido, al siguiente mes)', 'Gasto por categoría con barras y presupuesto, y gastos agrupados por categoría con subtotales, barra de avance y estado de cada concepto', 'Se genera en tu dispositivo (más rápido) y se puede descargar, compartir o enviar a tu correo'] },
@@ -3987,6 +3989,7 @@ async function comprobanteCompra(ds){
   openSheet(`<h2>Comprobante de compra</h2><p class="lead">${ds.length} ${ds.length === 1 ? 'compra' : 'compras'} · ${fmt(T.total)} registrados${hay ? ' · ' + (hay - fallo) + ' ' + (hay - fallo === 1 ? 'ticket' : 'tickets') : ''}</p>
     ${fallo ? `<div class="check">No se pudieron descargar ${fallo} ${fallo === 1 ? 'ticket' : 'tickets'}. Revisa tu conexión y vuelve a generarlo.</div>` : ''}
     ${url ? `<img class="compview" src="${url}" alt="Comprobante de compra" style="max-height:62vh;object-fit:contain;background:#F4F4F6">` : ''}
+    ${tk.some(x => x.blob) ? `<div class="tkl">${tk.filter(x => x.blob).map(x => x.img ? `<img src="${x.img.src}" alt="${esc(x.nombre)}">` : `<span>📄 ${esc(x.nombre)}</span>`).join('')}</div><p class="mut" style="font-size:12px;margin:4px 0 0">Los tickets se envían aparte, en su tamaño original.</p>` : ''}
     <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="coCompartir">Compartir imagen${tk.some(x => x.blob) ? ' y tickets' : ''}</button></div>`);
 }
 function imagenCompra(rec){
@@ -4039,23 +4042,17 @@ function imagenCompra(rec){
       if (T.men > 0.005) { txt('Mensualidad de las compras a meses', P + 30, ty, '400 30px ' + SANS, MUT); txt(fmt(T.men) + ' al mes', W - P - 30, ty, '400 30px ' + SANS, INK, 'right'); ty += 46; }
       txt('Total registrado', P + 30, ty, '700 36px ' + SANS, INK); txt(fmt(T.total), W - P - 30, ty, '700 36px ' + SANS, GRN, 'right');
       y += bh + 36;
-      if (tk.length) {
-        y += 30; txt('TICKETS ADJUNTOS', P, y, '600 26px ' + SANS, MUT); y += 20;
-        const cw = fotos.length === 1 ? W - 2 * P : (W - 2 * P - 24) / 2;
-        for (let i = 0; i < fotos.length; i += (fotos.length === 1 ? 1 : 2)) {
-          const fila = fotos.slice(i, i + (fotos.length === 1 ? 1 : 2));
-          const hs = fila.map(f => Math.min(fotos.length === 1 ? 1400 : 900, cw * f.img.height / f.img.width));
-          const fh = Math.max(...hs);
-          fila.forEach((f, j) => { const X = P + j * (cw + 24), h = hs[j];
-            if (H) { x.save(); rr(X, y + 14, cw, h, 14); x.clip(); x.drawImage(f.img, X, y + 14, cw, h); x.restore(); rr(X, y + 14, cw, h, 14); x.strokeStyle = '#D9DAE0'; x.lineWidth = 2; x.stroke(); }
-            x.font = '400 22px ' + SANS; txt(lineas(x, f.compra, cw, 1)[0], X, y + 14 + h + 32, '400 22px ' + SANS, MUT); });
-          y += 14 + fh + 50;
-        }
-        otros.forEach(o => { y += 40; x.font = '400 24px ' + SANS; txt(lineas(x, (o.error ? '⚠ No se pudo descargar: ' : '📄 Se envía aparte: ') + o.nombre + ' (' + o.compra + ')', W - 2 * P, 1)[0], P, y, '400 24px ' + SANS, o.error ? RED : MUT); });
-        y += 20;
+      if (tk.length) { /* v2.17.1 · Los tickets ya no van dentro de la imagen: se mandan aparte en su tamaño original */
+        const ok = tk.filter(x => !x.error).length, mal = tk.length - ok;
+        y += 24; const lb = '📎 ' + ok + (ok === 1 ? ' ticket adjunto' : ' tickets adjuntos') + ' · se envían aparte en tamaño original';
+        x.font = '600 26px ' + SANS; const lw = x.measureText(lb).width + 40;
+        if (H) { rr(P, y - 34, Math.min(lw, W - 2 * P), 50, 25); x.fillStyle = '#F1F2F4'; x.fill(); }
+        txt(lb, P + 20, y, '600 26px ' + SANS, INK);
+        if (mal) { y += 44; txt('⚠ ' + mal + (mal === 1 ? ' ticket no se pudo descargar' : ' tickets no se pudieron descargar'), P, y, '400 24px ' + SANS, RED); }
+        y += 16;
       }
       y += 30;
-      txt('Montos registrados en la plataforma. El total del ticket aparece en la foto.', P, y, '400 24px ' + SANS, MUT);
+      txt('Montos registrados en la plataforma. El total aparece en cada ticket.', P, y, '400 24px ' + SANS, MUT);
       txt(ds.length + (ds.length === 1 ? ' compra' : ' compras') + ' · ' + ((S.yo && (S.yo.nombre || S.yo.email)) || ''), P, y + 36, '400 24px ' + SANS, MUT);
       txt('Generado con Gastos Juances', P, y + 72, '400 22px ' + SANS, '#9A9DA5');
       return y + 72 + 70;
