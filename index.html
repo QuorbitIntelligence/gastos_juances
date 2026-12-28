@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.14.0 -->
+<!-- Gastos Juances v2.17.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -533,6 +533,18 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 .arrbox small{display:block;color:var(--muted);margin-top:6px;font-size:11.5px}
 .btn.pasar{display:block;width:100%;text-align:left;white-space:normal;line-height:1.3;font-size:14px;padding:9px 10px;margin:-2px 0 12px;color:#7A3E9D;border-color:color-mix(in srgb,#7A3E9D 35%,var(--line))}
 .btn.pasar small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
+
+/* v2.16 · Aviso de adeudo */
+.rsello.adeu{color:#1E4E8C;border-color:#1E4E8C}
+.rsello.adeu b:nth-child(2){font-size:.78em}
+.adt{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 12px;font-size:13px;margin:12px 0 10px;align-items:start}
+.adt > span:nth-child(-n+4){font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--ink);padding-bottom:4px}
+.adt > span:nth-child(n+5){padding:4px 0;border-bottom:1px solid var(--line)}
+.adt b{font-weight:600}.adt em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}
+
+/* v2.17 · Comprobante de compra */
+.pbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pbtns .btn{flex:1 1 180px}
+.tjdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 </style>
 </head>
 <body>
@@ -564,7 +576,7 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.14.0';
+var API_VERSION = '2.15.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
   Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado', 'arrastre'],
@@ -1180,7 +1192,7 @@ function rpcTabla_() {
     quitarDispositivo: api_quitarDispositivo_, probarPush: api_probarPush_, alertas: api_alertas_,
     guardarPresupuesto: api_guardarPresupuesto_, guardarPlan: api_guardarPlan_, borrarPlan: api_borrarPlan_,
     subirComprobante: api_subirComprobante_, verComprobante: api_verComprobante_, borrarComprobante: api_borrarComprobante_,
-    exportarPDF: api_exportarPDF_, respaldarAhora: api_respaldarAhora_,
+    exportarPDF: api_exportarPDF_, enviarPDF: api_enviarPDF_, respaldarAhora: api_respaldarAhora_,
     resolverSolicitud: api_resolverSolicitud_, enviarAvisosAhora: api_enviarAvisosAhora_, marcarMensualidad: api_marcarMensualidad_
   };
 }
@@ -1809,6 +1821,7 @@ function api_borrarComprobante_() { throw new Error("Esta acción necesita conex
 function api_codigoVinculacion_() { throw new Error("Esta acción necesita conexión con Google."); }
 function api_enviarAvisosAhora_() { throw new Error("Esta acción necesita conexión con Google."); }
 function api_exportarPDF_() { throw new Error("Esta acción necesita conexión con Google."); }
+function api_enviarPDF_() { throw new Error("Esta acción necesita conexión con Google."); }
 function api_probarPush_() { throw new Error("Esta acción necesita conexión con Google."); }
 function api_respaldarAhora_() { throw new Error("Esta acción necesita conexión con Google."); }
 function api_subirComprobante_() { throw new Error("Esta acción necesita conexión con Google."); }
@@ -1891,9 +1904,12 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.17.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.17.0', f: '28 dic 2026', c: ['Planes → Comprobante de compra: elige compras de una tarjeta y comparte una imagen con fecha, descripción, monto registrado, meses y mensualidad', 'Las fotos de los tickets adjuntos van en la imagen, bien visibles, y se comparten también los archivos originales', 'Sello «COMPRA REGISTRADA» con la fecha y total registrado'] },
+  { v: '2.16.0', f: '28 dic 2026', c: ['Comprobantes → Aviso de adeudo: elige uno o varios gastos pendientes del mes, por categoría, y comparte una imagen con lo registrado, lo ya pagado y lo que se debe', 'Sello «ADEUDO REGISTRADO» con la fecha y total que se debe; no registra ningún pago'] },
+  { v: '2.15.0', f: '28 dic 2026', c: ['Nuevo PDF del mes: tamaño carta, márgenes de 0.5 cm y letra de 8 puntos', 'Indicadores con barras de avance (cobrado, pagado, pendiente y balance) y barra del mes por estado (pagado, parcial, pendiente, vencido, al siguiente mes)', 'Gasto por categoría con barras y presupuesto, y gastos agrupados por categoría con subtotales, barra de avance y estado de cada concepto', 'Se genera en tu dispositivo (más rápido) y se puede descargar, compartir o enviar a tu correo'] },
   { v: '2.14.0', f: '23 dic 2026', c: ['Saldos que pasan al siguiente mes en un solo renglón: lo que se debe se suma al mismo concepto del mes siguiente (por ejemplo, la pensión de enero llega con lo pendiente de diciembre)', 'La nota dice de qué meses viene: «Incluye $3,000 de Dic 2026 y $3,000 de Ene 2027»', 'Los abonos pagan primero lo más viejo; lo que falte se puede volver a pasar al siguiente mes', 'Botón «Pasar saldo a …» en cada gasto con saldo; si el siguiente mes ya existe, se suma de inmediato'] },
   { v: '2.13.1', f: '22 dic 2026', c: ['Ajustes: «Eliminados recientes» siempre visible, aunque todavía no hayas borrado nada'] },
   { v: '2.13.0', f: '22 dic 2026', c: ['Corrección: en la PC, la ventana de edición cerrada quedaba invisible en el centro de la pantalla y seguía recibiendo toques; un clic ahí podía tocar su botón «Eliminar» sin verlo. Ya no pasa', 'Deshacer: al eliminar un registro, plan, abono, concepto o categoría aparece «Deshacer» durante 10 segundos', 'Ajustes → Eliminados recientes: los últimos 15 borrados de este dispositivo, con botón Restaurar'] },
@@ -2758,7 +2774,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { enviarPDF:'Enviando PDF a tu correo', pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -3158,6 +3174,112 @@ function datosAbonos(m){
 const conAbonos = mes => (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && ((S.abonos || []).some(a => a.movId === m.id) || (S.reasignaciones || []).some(r => r.deMovId === m.id)));
 const fCorta = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
 
+/* ================== v2.16 · Aviso de adeudo ==================
+   Solo informa: lo registrado, lo ya pagado y lo que se debe. No registra pagos. */
+const pendAdeudo = mes => (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && m.monto !== '' && m.estatus !== 'Transferir' && saldo(m) > 0.005);
+const datoAd = m => ({ m, concepto: m.concepto, categoria: m.categoria || 'Otros', dia: n(m.dia), reg: r2(n(m.monto)), pag: r2(aplicado(m)), debe: r2(Math.max(0, saldo(m))), venc: semaforo(m).k === 'vencido', arr: leerArrastre_(m) });
+function sheetAdeudoSel(){
+  const mes = UI.mes, l = pendAdeudo(mes).map(datoAd);
+  UI.adSel = { mes, sel: {} };
+  const grupos = {}; l.forEach(d => { (grupos[d.categoria] = grupos[d.categoria] || []).push(d); });
+  const cats = Object.keys(grupos).sort((a, b) => a.localeCompare(b));
+  openSheet(`<h2>Aviso de adeudo</h2><p class="lead">${etqL(mes)} · elige los pendientes que quieres avisar. No se registra ningún pago.</p>
+    <div class="efe">${cats.map(c => `<div class="abcat"><label class="efc"><input type="checkbox" data-act="adCat" data-cat="${esc(c)}"><span><b>${esc(c)}</b><small>${grupos[c].length} ${grupos[c].length === 1 ? 'pendiente' : 'pendientes'} · se debe ${fmt(sum(grupos[c], d => d.debe))}</small></span></label></div>
+      ${grupos[c].sort((a, b) => a.concepto.localeCompare(b.concepto)).map(d => `<div class="efr sub"><label class="efc"><input type="checkbox" data-act="adCon" data-id="${d.m.id}" data-cat="${esc(c)}"><span><b>${esc(d.concepto)}</b><small>registrado ${fmt(d.reg)}${d.pag > 0.005 ? ' · pagado ' + fmt(d.pag) : ''} · debe ${fmt(d.debe)}${d.venc ? ' · vencido' : ''}</small></span></label></div>`).join('')}`).join('')}</div>
+    <div class="efetot"><span>Seleccionados · <span id="adN">0 conceptos</span></span><b class="num" id="adT">$0.00</b></div>
+    <div class="acts"><button class="btn ghost" data-act="adTodos">Elegir todos</button><button class="btn" data-act="submit">Generar aviso</button></div>`,
+    async () => {
+      const ds = pendAdeudo(mes).filter(m => UI.adSel.sel[m.id]).map(datoAd);
+      if (!ds.length) return toast('Elige al menos un pendiente', true);
+      closeSheet(); avisoAdeudo(ds, mes);
+    });
+  adTotal();
+}
+function adTotal(){
+  if (!UI.adSel) return; const ds = pendAdeudo(UI.adSel.mes).filter(m => UI.adSel.sel[m.id]).map(datoAd);
+  if ($('#adT')) { $('#adT').textContent = fmt(sum(ds, d => d.debe)) + ' se debe'; $('#adN').textContent = ds.length + (ds.length === 1 ? ' concepto' : ' conceptos'); }
+  document.querySelectorAll('input[data-act="adCat"]').forEach(cb => { const hs = [...document.querySelectorAll(`input[data-act="adCon"][data-cat="${CSS.escape(cb.dataset.cat)}"]`)]; const k = hs.filter(h => h.checked).length; cb.checked = k === hs.length && k > 0; cb.indeterminate = k > 0 && k < hs.length; });
+}
+function avisoAdeudo(ds, mes){
+  const T = { reg: r2(sum(ds, d => d.reg)), pag: r2(sum(ds, d => d.pag)), debe: r2(sum(ds, d => d.debe)) }, cuando = new Date();
+  const L = (t, v, cls) => `<div class="rl ${cls || ''}"><span>${t}</span><span class="num">${v}</span></div>`;
+  openSheet(`<div class="recibo">
+      <div class="rtop"><span>Gastos Juances</span><span>${esc(etqL(mes))}</span></div><div class="mut" style="font-size:12px;margin-top:2px">Aviso de adeudo</div>
+      <div class="rcab"><div class="rtot"><small>${ds.length === 1 ? esc(ds[0].concepto) + ' · ' + esc(ds[0].categoria) : ds.length + ' conceptos'}</small><b class="num">${fmt(T.debe)}</b> <span class="mut" style="font-size:13px">por pagar</span></div>
+        <div class="rsello adeu"><b>ADEUDO</b><b>REGISTRADO</b><small>${esc(cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase())}</small></div></div>
+      <div class="adt"><span>Concepto</span><span>Registrado</span><span>Pagado</span><span>Se debe</span>
+        ${ds.map(d => `<span><b>${esc(d.concepto)}</b><em>${esc(d.categoria)}${d.dia ? ' · pago día ' + d.dia : ''}${d.venc ? ' · vencido' : ''}${d.arr.length ? ' · incluye ' + d.arr.map(x => etq(x.mes)).join(', ') : ''}</em></span><span class="num">${fmt(d.reg)}</span><span class="num">${d.pag > 0.005 ? fmt(d.pag) : '—'}</span><span class="num"><b>${fmt(d.debe)}</b></span>`).join('')}</div>
+      <div class="rsum">${L('Total registrado', fmt(T.reg))}${T.pag > 0.005 ? L('Ya pagado', '− ' + fmt(T.pag), 'pag') : ''}${L('Total que se debe', fmt(T.debe), 'res par')}</div>
+      <div class="rpie">Información registrada en la plataforma al ${esc(cuando.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${esc((S.yo && (S.yo.nombre || S.yo.email)) || '')}</div>
+    </div>
+    <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="adCompartir">Compartir imagen</button></div>`);
+  UI.adRec = { ds, mes, cuando, T }; UI.adBlob = null;
+  imagenAdeudo(UI.adRec).then(b => { UI.adBlob = b; }).catch(() => {});
+}
+function imagenAdeudo(rec){
+  return new Promise(resolve => {
+    const W = 1080, P = 72, INK = '#16181D', MUT = '#6B6F78', RED = '#C8102E', GRN = '#2E7D4F', BLU = '#1E4E8C';
+    const SANS = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+    const { ds, T } = rec, cR = W - P - 340, cP = W - P - 170, cD = W - P;
+    const tmp = document.createElement('canvas').getContext('2d');
+    const corta = (x, t, w) => { t = String(t); if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trim() + '…'; };
+    const dibujar = (x, H) => {
+      const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+      const txt = (t, X, Y, f, c, al) => { if (!H) return; x.font = f; x.fillStyle = c; x.textAlign = al || 'left'; x.fillText(t, X, Y); x.textAlign = 'left'; };
+      if (H) { x.fillStyle = '#F4F4F6'; x.fillRect(0, 0, W, H); rr(36, 36, W - 72, H - 72, 36); x.fillStyle = '#FFFFFF'; x.fill();
+        x.save(); rr(36, 36, W - 72, H - 72, 36); x.clip(); x.fillStyle = RED; x.fillRect(36, 36, W - 72, 14); x.restore();
+        rr(P, 96, 84, 84, 20); x.fillStyle = RED; x.fill(); x.textBaseline = 'middle'; txt('J', P + 42, 141, '700 58px ' + SANS, '#FFFFFF', 'center'); x.textBaseline = 'alphabetic'; }
+      txt('Gastos Juances', P + 108, 132, '700 40px ' + SANS, INK); txt('Aviso de adeudo · ' + etqL(rec.mes), P + 108, 172, '400 28px ' + SANS, MUT);
+      x.font = '600 26px ' + SANS;
+      txt(corta(x, ds.length === 1 ? (ds[0].concepto + ' · ' + ds[0].categoria).toUpperCase() : ds.length + ' CONCEPTOS · ' + [...new Set(ds.map(d => d.categoria))].join(', ').toUpperCase(), 560), P, 286, '600 26px ' + SANS, MUT);
+      txt(fmt(T.debe), P, 384, '400 92px ' + SERIF, INK); x.font = '400 92px ' + SERIF; const wT = x.measureText(fmt(T.debe)).width;
+      txt('por pagar', P + wT + 18, 384, '400 32px ' + SANS, MUT);
+      txt('Registrado al ' + rec.cuando.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), P, 432, '400 28px ' + SANS, MUT);
+      if (H) { x.save(); x.translate(W - 250, 300); x.rotate(-0.16); const sc = 'rgba(30,78,140,.9)';
+        x.strokeStyle = sc; x.lineWidth = 7; rr(-200, -74, 400, 148, 18); x.stroke(); x.lineWidth = 3; rr(-186, -60, 372, 120, 12); x.stroke();
+        x.fillStyle = sc; x.textAlign = 'center'; x.font = '800 44px ' + SANS; x.fillText('ADEUDO', 0, -8); x.font = '800 32px ' + SANS; x.fillText('REGISTRADO', 0, 30);
+        x.font = '600 20px ' + SANS; x.fillText(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), 0, 56); x.restore(); }
+      let y = 500;
+      txt('Concepto', P, y, '600 24px ' + SANS, MUT); txt('Registrado', cR, y, '600 24px ' + SANS, MUT, 'right'); txt('Pagado', cP, y, '600 24px ' + SANS, MUT, 'right'); txt('Se debe', cD, y, '600 24px ' + SANS, MUT, 'right');
+      y += 18; if (H) { x.fillStyle = INK; x.fillRect(P, y, W - 2 * P, 3); }
+      ds.forEach((d, i) => {
+        y += 52; x.font = '700 30px ' + SANS;
+        txt(corta(x, d.concepto, cR - 190 - P), P, y, '700 30px ' + SANS, INK);
+        txt(fmt(d.reg), cR, y, '400 30px ' + SANS, INK, 'right'); txt(d.pag > 0.005 ? fmt(d.pag) : '—', cP, y, '400 30px ' + SANS, d.pag > 0.005 ? GRN : MUT, 'right');
+        txt(fmt(d.debe), cD, y, '700 30px ' + SANS, d.venc ? RED : INK, 'right');
+        y += 36; x.font = '400 24px ' + SANS;
+        txt(corta(x, d.categoria + (d.dia ? ' · pago día ' + d.dia : '') + (d.venc ? ' · vencido' : '') + (d.arr.length ? ' · incluye ' + d.arr.map(a => etq(a.mes)).join(', ') : ''), cR - 190 - P), P, y, '400 24px ' + SANS, d.venc ? RED : MUT);
+        y += 20; if (H) { x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2); }
+      });
+      y += 40; const nl = T.pag > 0.005 ? 3 : 2, bh = 44 * nl + 56;
+      if (H) { rr(P, y, W - 2 * P, bh, 20); x.fillStyle = 'rgba(30,78,140,.06)'; x.fill(); x.strokeStyle = BLU; x.lineWidth = 3; x.stroke(); }
+      let ty = y + 58;
+      txt('Total registrado', P + 30, ty, '400 30px ' + SANS, MUT); txt(fmt(T.reg), W - P - 30, ty, '400 30px ' + SANS, INK, 'right'); ty += 44;
+      if (T.pag > 0.005) { txt('Ya pagado', P + 30, ty, '400 30px ' + SANS, MUT); txt('− ' + fmt(T.pag), W - P - 30, ty, '400 30px ' + SANS, GRN, 'right'); ty += 44; }
+      if (H) { x.fillStyle = BLU; x.fillRect(P + 30, ty - 30, W - 2 * P - 60, 2); }
+      txt('Total que se debe', P + 30, ty + 10, '700 36px ' + SANS, INK); txt(fmt(T.debe), W - P - 30, ty + 10, '700 36px ' + SANS, BLU, 'right');
+      y += bh + 60;
+      txt('Montos registrados en la plataforma a esta fecha.', P, y, '400 24px ' + SANS, MUT);
+      txt('Este aviso no es un comprobante de pago.', P, y + 34, '400 24px ' + SANS, MUT);
+      txt(ds.length + (ds.length === 1 ? ' concepto' : ' conceptos') + ' · ' + ((S.yo && (S.yo.nombre || S.yo.email)) || ''), P, y + 72, '400 24px ' + SANS, MUT);
+      txt('Generado con Gastos Juances', P, y + 108, '400 22px ' + SANS, '#9A9DA5');
+      return y + 108 + 70;
+    };
+    const H = Math.ceil(dibujar(tmp, 0));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; dibujar(c.getContext('2d'), H);
+    c.toBlob(b => resolve(b), 'image/png');
+  });
+}
+async function compartirAdeudo(){
+  const rec = UI.adRec; if (!rec) return;
+  const blob = UI.adBlob || await imagenAdeudo(rec);
+  const base = rec.ds.length === 1 ? 'Adeudo ' + rec.ds[0].concepto.replace(/[\\/:*?"<>|]/g, '') : 'Adeudo ' + rec.ds.length + ' conceptos';
+  const nombre = base + ' ' + hoyISO() + '.png', file = new File([blob], nombre, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Aviso de adeudo' }); return; } catch(e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); toast('Imagen descargada');
+}
+
 /* Menú único de comprobantes en Mes */
 function sheetComprobantes(){
   const mes = UI.mes, ed = editable(mes) && puedeEditar(), hayEfe = ed && pendientesEfectivo(mes).length, hayAb = editable(mes) && conAbonos(mes).length;
@@ -3166,6 +3288,7 @@ function sheetComprobantes(){
     <div class="menu">
       ${op('efectivo', '💵', 'Entrega en efectivo', hayEfe ? 'Registra lo que entregas y comparte el comprobante' : 'No hay pagos pendientes con monto en este mes', hayEfe)}
       ${op('abonosSel', '🧾', 'Comprobante de abonos', hayAb ? 'Demuestra los pagos parciales de uno o varios conceptos' : 'Aún no hay abonos registrados en este mes', hayAb)}
+      ${op('adeudoSel', '📋', 'Aviso de adeudo', pendAdeudo(mes).length ? 'Avisa lo registrado y lo que se debe de uno o varios pendientes' : 'No hay gastos pendientes con monto en este mes', pendAdeudo(mes).length)}
       ${op('exportar', '📄', 'Exportar PDF del mes', 'Reporte ejecutivo del mes para descargar o enviar', true)}
     </div>`);
 }
@@ -3312,10 +3435,29 @@ async function compartirAbonos(){
 /* ================== v2.1 · Exportar PDF ================== */
 function sheetExportar(){
   const mes = UI.mes;
-  openSheet(`<h2>Exportar ${etqL(mes)}</h2><p class="lead">Reporte ejecutivo en PDF: indicadores, ingresos, gastos y gasto por categoría con presupuesto.</p>
+  openSheet(`<h2>Exportar ${etqL(mes)}</h2><p class="lead">Reporte en PDF tamaño carta: indicadores con barras, avance del mes por estado, gasto por categoría con presupuesto y el detalle agrupado por categoría.</p>
     <div class="acts" style="flex-direction:column"><button class="btn" data-act="pdfBajar">Descargar PDF</button><button class="btn ghost" data-act="pdfMail">Enviar a mi correo (${esc(S.yo.email)})</button></div>`);
 }
 async function exportarPDF(enviar){
+  const mes = UI.mes;
+  /* v2.15 · El PDF se arma en el dispositivo con jsPDF */
+  busyOn('Generando reporte', 'Armando el PDF en tu dispositivo');
+  try {
+    const { doc, nombre } = await reporteMesPDF(mes);
+    if (enviar) {
+      const b64 = doc.output('datauristring').split(',')[1];
+      busyOff(true, 'PDF listo');
+      const r = await conProgreso('enviarPDF', () => rpc('enviarPDF', mes, nombre, b64), 'Enviado');
+      closeSheet(); return toast('PDF enviado a ' + r.a);
+    }
+    const file = new File([doc.output('blob')], nombre, { type: 'application/pdf' });
+    busyOff(true, 'PDF listo');
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && (isIOS || /Android/.test(navigator.userAgent))) { try { await navigator.share({ files: [file], title: nombre }); closeSheet(); return; } catch(e) { if (e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000); closeSheet(); toast('PDF descargado');
+  } catch(e) { busyOff(false); toast(e.message, true); }
+}
+async function exportarPDFServidor(enviar){
   const mes = UI.mes;
   try { const r = await conProgreso('exportarPDF', () => rpc('exportarPDF', mes, !!enviar), enviar ? 'Enviado' : 'PDF listo');
     if (r.enviado) { closeSheet(); return toast('PDF enviado a ' + r.a); }
@@ -3353,6 +3495,11 @@ Object.assign(ACT, {
   abCon: (d, el) => { UI.abSel.sel[d.id] = el.checked; el.closest('.efr').classList.toggle('on', el.checked); abTotal(); },
   abTodos: () => { document.querySelectorAll('input[data-act="abCon"]').forEach(h => { h.checked = true; UI.abSel.sel[h.dataset.id] = true; h.closest('.efr').classList.add('on'); }); abTotal(); },
   abCompartir: () => compartirAbonos(),
+  adeudoSel: () => sheetAdeudoSel(),
+  adCat: (d, el) => { document.querySelectorAll(`input[data-act="adCon"][data-cat="${CSS.escape(d.cat)}"]`).forEach(h => { h.checked = el.checked; UI.adSel.sel[h.dataset.id] = el.checked; h.closest('.efr').classList.toggle('on', el.checked); }); adTotal(); },
+  adCon: (d, el) => { UI.adSel.sel[d.id] = el.checked; el.closest('.efr').classList.toggle('on', el.checked); adTotal(); },
+  adTodos: () => { document.querySelectorAll('input[data-act="adCon"]').forEach(h => { h.checked = true; UI.adSel.sel[h.dataset.id] = true; h.closest('.efr').classList.add('on'); }); adTotal(); },
+  adCompartir: () => compartirAdeudo(),
   efeSel: (d, el) => { UI.efe.sel[d.id] = el.checked; const r = el.closest('.efr'); r.classList.toggle('on', el.checked); const i = r.querySelector('.efm'); i.disabled = !el.checked; if (el.checked) { i.focus(); i.select(); } efeTotal(); },
   efeTodos: () => { pendientesEfectivo(UI.efe.mes).forEach(m => { UI.efe.sel[m.id] = true; }); document.querySelectorAll('.efr').forEach(r => { r.classList.add('on'); r.querySelector('input[type=checkbox]').checked = true; r.querySelector('.efm').disabled = false; }); efeTotal(); },
   efeCompartir: () => compartirRecibo(),
@@ -3590,7 +3737,7 @@ function vPlanes(){
     <button class="link" style="color:var(--accent);font-weight:600;font-size:13px" data-act="nuevoPlan" data-t="Tarjeta">＋ Tarjeta</button>
   </div>
   ${resumenDeudaHTML(D)}
-  ${tj.length ? `<button class="btn ghost block" data-act="pdfPlanes" style="margin-top:10px">Reporte PDF de adeudos ↓</button>` : ''}
+  ${tj.length ? `<div class="pbtns"><button class="btn ghost" data-act="pdfPlanes">Reporte PDF de adeudos ↓</button>${comprasCompr().length ? '<button class="btn ghost" data-act="compraSel">🧾 Comprobante de compra</button>' : ''}</div>` : ''}
   ${cuerpo}
   ${orden === 'tarjeta' ? `<div class="sec">Apartados · pago directo · ${D.dirV.length} <button class="link" data-act="nuevoPlan" data-t="Apartado">Agregar →</button></div>
   ${D.dirV.length ? `<div class="rows">${D.dirV.map(filaDir).join('')}</div>` : `<div class="card empty" style="padding:14px;font-size:12.5px">Apartados en tienda u otros pagos a plazos que no van con tarjeta: tienen su propia línea en cada mes.</div>`}
@@ -3643,6 +3790,291 @@ function recalcSus(){
 function cargarJsPDF(){
   if (window.jspdf) return Promise.resolve(window.jspdf);
   return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'jspdf.umd.min.js'; s.onload = () => ok(window.jspdf); s.onerror = () => mal(new Error('No se pudo cargar el generador de PDF. Revisa tu conexión.')); document.head.appendChild(s); });
+}
+/* ================== v2.15 · Reporte del mes en PDF (jsPDF) ==================
+   Carta, márgenes 0.5 cm, letra base 8 pt. Paleta: tinta #16181D, rojo de marca #C8102E,
+   verde #2E7D4F (pagado), ámbar #C88A12 (parcial), gris #9AA0AA (pendiente), rojo (vencido), morado #7A3E9D (al siguiente mes). */
+async function reporteMesPDF(mes){
+  const { jsPDF } = await cargarJsPDF();
+  const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+  const M = 5, PW = 215.9, PH = 279.4, W = PW - 2 * M, BOT = PH - M - 6, F = 8;
+  const T = s => String(s == null ? '' : s).replace(/[—–]/g, '-').replace(/…/g, '...').replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/⇄/g, '<>').replace(/[^\x00-\xFF]/g, '');
+  const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mezcla = (h, a) => rgb(h).map(c => Math.round(255 - (255 - c) * a));
+  const $$ = v => fmt(v, true), pc = v => Math.round(v * 100) + '%';
+  const INK = '#16181D', MUT = '#6B6F78', LINE = '#E3E4E8', ACC = '#C8102E', POS = '#2E7D4F', AMB = '#C88A12', GRY = '#9AA0AA', VIO = '#7A3E9D', BLU = '#2563A8';
+  const PAL = ['#2563A8', '#C8102E', '#2E7D4F', '#C88A12', '#7A3E9D', '#0F8B8D', '#D9622B', '#5B6B7F', '#B83280', '#4F7A28'];
+  const color = (h, k) => { const c = Array.isArray(h) ? h : rgb(h); k === 'f' ? doc.setFillColor(...c) : k === 'd' ? doc.setDrawColor(...c) : doc.setTextColor(...c); };
+  const txt = (s, x, y, o = {}) => { doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || F); color(o.c || INK); doc.text(T(s), x, y, { align: o.a || 'left' }); };
+  const corta = (s, w, b, size) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(size || F); s = T(s); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '...') > w) s = s.slice(0, -1); return s + '...'; };
+  const rect = (x, y, w, h, f, r) => { color(f, 'f'); r ? doc.roundedRect(x, y, w, h, Math.min(r, h / 2), Math.min(r, h / 2), 'F') : doc.rect(x, y, w, h, 'F'); };
+  const linea = (y, c) => { color(c || LINE, 'd'); doc.setLineWidth(0.2); doc.line(M, y, M + W, y); };
+  const barra = (x, y, w, h, pct, c) => { rect(x, y, w, h, '#ECEDF0', h / 2); const ww = w * Math.max(0, Math.min(1, pct)); if (ww > 0.4) rect(x, y, Math.max(ww, h), h, c, h / 2); };
+  const est = m => { const s = semaforo(m); return { ok: [m.tipo === 'Gasto' ? 'Pagado' : 'Cobrado', POS], parcial: ['Parcial', AMB], porvencer: ['Por vencer', AMB], pend: [m.tipo === 'Gasto' ? 'Pendiente' : 'Por cobrar', GRY], vencido: [m.tipo === 'Gasto' ? 'Vencido' : 'Atrasado', ACC], transf: ['Al sig. mes', VIO], sinmonto: ['Sin monto', GRY] }[s.k] || [s.t, GRY]; };
+  const pill = (t, x, y, c, w) => { w = w || 19; rect(x, y, w, 3.8, mezcla(c, .14), 1.9); txt(t, x + w / 2, y + 2.75, { a: 'center', b: true, s: 6.8, c }); };
+  let y = M, pag = 1;
+  const cabe = h => { if (y + h > BOT) { doc.addPage(); pag++; y = M + 2; return true; } return false; };
+  const seccion = (t, sub, c) => { cabe(14); y += 3; rect(M, y, 1.2, 5, c || ACC); txt(t, M + 3, y + 3.9, { b: true, s: 10 }); if (sub) txt(sub, M + W, y + 3.9, { a: 'right', c: MUT }); y += 7.5; };
+
+  const C = calc(mes), mm = S.meses.find(x => x.mes === mes) || {}, hoyD = new Date();
+  const usr = (S.yo && (S.yo.nombre || S.yo.email)) || '';
+  const estMes = mm.estado === 'CERRADO' ? ['CERRADO', MUT] : mm.estado === 'REABIERTO' ? ['REABIERTO', AMB] : ['ABIERTO', ACC];
+
+  /* ---------- Encabezado ---------- */
+  rect(M, y, W, 15, INK, 2);
+  rect(M, y, 2, 15, ACC);
+  txt('Gastos Juances', M + 6, y + 6.2, { b: true, s: 13, c: '#FFFFFF' });
+  txt('Reporte del mes · ' + etqL(mes), M + 6, y + 11.2, { s: 9, c: '#D6D8DE' });
+  txt(usr, M + W - 4, y + 5.6, { a: 'right', b: true, c: '#FFFFFF' });
+  txt('Generado el ' + hoyD.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + hoyD.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), M + W - 4, y + 9.4, { a: 'right', c: '#D6D8DE' });
+  rect(M + W - 24, y + 10.8, 20, 3.4, estMes[1], 1.7); txt(estMes[0], M + W - 14, y + 13.2, { a: 'center', b: true, s: 6.5, c: '#FFFFFF' });
+  y += 19;
+
+  /* ---------- Indicadores ---------- */
+  const pagBase = C.gastos - C.transferido;
+  const kp = [
+    ['INGRESOS', $$(C.cobrado), 'cobrado de ' + $$(C.esperado), C.esperado ? C.cobrado / C.esperado : 0, POS],
+    ['GASTOS PAGADOS', $$(C.pagado), 'de ' + $$(pagBase) + ' del mes', C.avance, BLU],
+    ['PENDIENTE POR PAGAR', $$(C.pendiente), C.vencidos ? C.vencidos + (C.vencidos === 1 ? ' concepto vencido' : ' conceptos vencidos') : 'sin vencidos', pagBase ? C.pendiente / pagBase : 0, C.vencidos ? ACC : AMB],
+    ['BALANCE REAL', (C.real < 0 ? '-' : '') + $$(Math.abs(C.real)), 'cobrado - pagado', null, C.real < 0 ? ACC : POS]];
+  const kw = (W - 3 * 3) / 4;
+  kp.forEach((k, i) => { const x = M + i * (kw + 3);
+    rect(x, y, kw, 18, mezcla(k[4], .07), 2); rect(x, y, 1.2, 18, k[4]);
+    txt(k[0], x + 4, y + 4.6, { s: 6.8, b: true, c: k[4] });
+    txt(k[1], x + 4, y + 10.2, { s: 12, b: true });
+    txt(k[2], x + 4, y + 13.6, { c: MUT, s: 7 });
+    if (k[3] !== null) { barra(x + 4, y + 15, kw - 16, 1.6, k[3], k[4]); txt(pc(Math.min(9.99, k[3])), x + kw - 2.5, y + 16.4, { a: 'right', s: 6.8, b: true, c: k[4] }); }
+    else txt(C.esperado ? pc(C.real / Math.max(1, C.cobrado)) + ' del cobrado' : '', x + 4, y + 16.4, { s: 6.8, b: true, c: k[4] }); });
+  y += 22;
+
+  /* ---------- Avance del mes por estado ---------- */
+  const grupos = [['Pagado', POS, 0, 0], ['Parcial', AMB, 0, 0], ['Pendiente', GRY, 0, 0], ['Vencido', ACC, 0, 0], ['Al sig. mes', VIO, 0, 0]];
+  C.gas.forEach(m => { const k = semaforo(m).k; if (k === 'sinmonto') return; const ap = aplicado(m), sd = Math.max(0, saldo(m));
+    grupos[0][2] += ap; if (ap > 0) grupos[0][3]++;
+    const g = k === 'transf' ? 4 : k === 'vencido' ? 3 : (k === 'parcial' || (ap > 0 && sd > 0)) ? 1 : k === 'ok' ? -1 : 2;
+    if (g >= 0 && sd > 0) { grupos[g][2] += sd; grupos[g][3]++; } });
+  const totE = sum(grupos, g => g[2]) || 1;
+  seccion('Avance del mes', C.gas.length + ' gastos · ' + pc(C.avance) + ' pagado', BLU);
+  let bx = M; rect(M, y, W, 6, '#ECEDF0', 3);
+  grupos.forEach(g => { const w = W * g[2] / totE; if (w > 0.3) { rect(bx, y, w, 6, g[1]); if (w > 14) txt(pc(g[2] / totE), bx + w / 2, y + 4.2, { a: 'center', b: true, s: 7, c: '#FFFFFF' }); bx += w; } });
+  y += 9;
+  const lw = W / 5;
+  grupos.forEach((g, i) => { const x = M + i * lw; rect(x, y, 2.6, 2.6, g[1], .7); txt(g[0], x + 4, y + 2.2, { b: true }); txt($$(g[2]) + (g[3] ? ' · ' + g[3] : ''), x + 4, y + 5.6, { c: MUT, s: 7.2 }); });
+  y += 9;
+
+  /* ---------- Gasto por categoría ---------- */
+  const pres = presupuestosMes(mes), cats = Object.keys(pres).filter(k => pres[k].t > 0 || pres[k].tope > 0).sort((a, b) => pres[b].t - pres[a].t);
+  const colCat = {}; cats.forEach((k, i) => colCat[k] = PAL[i % PAL.length]);
+  if (cats.length) {
+    seccion('Gasto por categoría', 'monto del mes · pagado · presupuesto', ACC);
+    const maxT = Math.max(1, ...cats.map(k => Math.max(pres[k].t, pres[k].tope)));
+    const xB = M + 48, wB = W - 48 - 78;
+    [['CATEGORÍA', M + 2], ['MONTO Y PAGADO', xB], ['MONTO', M + W - 56, 'right'], ['PAGADO', M + W - 34, 'right'], ['PRESUPUESTO', M + W - 2, 'right']].forEach(([t, x, a]) => txt(t, x, y + 2.4, { s: 6.5, b: true, c: MUT, a }));
+    y += 4;
+    cats.forEach(k => { cabe(6.5); const p = pres[k], c = colCat[k], tot = C.gastos || 1;
+      rect(M + 1, y + 1, 2.4, 2.4, c, .6); txt(corta(k, 40, true), M + 5, y + 3.2, { b: true });
+      rect(xB, y + 0.8, wB, 3.2, '#F1F2F4', 1); rect(xB, y + 0.8, Math.max(1, wB * p.t / maxT), 3.2, mezcla(c, .35), 1); if (p.p > 0) rect(xB, y + 0.8, Math.max(1, wB * Math.min(p.p, p.t) / maxT), 3.2, c, 1);
+      if (p.tope) { color(INK, 'd'); doc.setLineWidth(0.4); const tx = xB + wB * p.tope / maxT; doc.line(tx, y + 0.1, tx, y + 4.7); }
+      txt($$(p.t), M + W - 56, y + 3.2, { a: 'right', b: true }); txt(pc(p.t / tot), M + W - 56, y + 5.9, { a: 'right', s: 6.5, c: MUT });
+      txt($$(p.p), M + W - 34, y + 3.2, { a: 'right', c: POS });
+      if (p.tope) { const u = p.t / p.tope, cc = u > 1.0001 ? ACC : u >= .9999 ? POS : u >= .8 ? AMB : MUT;
+        txt($$(p.tope), M + W - 2, y + 3.2, { a: 'right' }); txt(u > 1.0001 ? 'excedido ' + pc(u - 1) : u >= .9999 ? 'cubierto' : pc(u) + ' usado', M + W - 2, y + 5.9, { a: 'right', s: 6.5, b: true, c: cc }); }
+      else txt('-', M + W - 2, y + 3.2, { a: 'right', c: MUT });
+      y += 6.6; });
+    txt('Barra clara: monto del mes · barra fuerte: lo pagado · línea negra: presupuesto', M + 2, y + 1.5, { s: 6.5, c: MUT }); y += 4;
+  }
+
+  /* ---------- Tablas de detalle ---------- */
+  const cx = { con: M + 3, dia: M + 92, mon: M + 120, pag: M + 143, sal: M + 166, bar: M + 170, est: M + W - 20 };
+  const encab = (tit) => { rect(M, y, W, 5, '#F1F2F4', 1); [['CONCEPTO', cx.con], ['DÍA', cx.dia, 'center'], ['MONTO', cx.mon, 'right'], [tit, cx.pag, 'right'], ['SALDO', cx.sal, 'right'], ['ESTADO', cx.est + 9.5, 'center']].forEach(([t, x, a]) => txt(t, x, y + 3.5, { s: 6.5, b: true, c: MUT, a })); y += 6.2; };
+  const fila = (m, i) => {
+    const notas = [leerArrastre_(m).length ? 'Incluye ' + leerArrastre_(m).map(x => $$(x.monto) + ' de ' + etq(x.mes)).join(', ') : '', (() => { const l = ligasDe(m); return [l.con ? 'Pagado con dinero de ' + l.con : '', l.para ? 'Usó ' + $$(l.paraT) + ' para pagar ' + l.para : ''].filter(Boolean).join(' · '); })(), m.notas && !/^Incluye /.test(m.notas) ? m.notas : ''].filter(Boolean).join(' · ');
+    const h = notas ? 8 : 5.4; cabe(h);
+    if (i % 2) rect(M, y - 0.2, W, h, '#FAFAFB');
+    const e = est(m), sinM = m.monto === '', ap = aplicado(m), sd = saldo(m);
+    txt(corta(m.concepto, cx.dia - cx.con - 8, true), cx.con, y + 3.4, { b: true });
+    if (notas) txt(corta(notas, cx.dia - cx.con + 25), cx.con, y + 6.6, { s: 6.5, c: MUT });
+    txt(n(m.dia) ? String(n(m.dia)) : '-', cx.dia, y + 3.4, { a: 'center', c: MUT });
+    txt(sinM ? (m.mesAnterior !== '' ? 'ant. ' + $$(m.mesAnterior) : '-') : $$(m.monto), cx.mon, y + 3.4, { a: 'right', c: sinM ? MUT : INK });
+    txt(ap ? $$(ap) : '-', cx.pag, y + 3.4, { a: 'right', c: ap ? POS : MUT });
+    txt(sinM ? '-' : sd > 0.005 ? $$(sd) : sd < -0.005 ? '+' + $$(-sd) : '$0', cx.sal, y + 3.4, { a: 'right', b: sd > 0.005, c: sd > 0.005 ? INK : MUT });
+    if (!sinM && n(m.monto) > 0) barra(cx.bar, y + 1.7, cx.est - cx.bar - 3, 1.8, ap / n(m.monto), e[1]);
+    pill(e[0], cx.est, y + 0.6, e[1]);
+    y += h; };
+  const grupo = (tit, l, c, colTit) => {
+    cabe(16); const t = sum(l, m => n(m.monto)), p = sum(l, aplicado), s2 = sum(l.filter(m => m.monto !== ''), m => Math.max(0, saldo(m)));
+    rect(M, y, W, 6.4, mezcla(c, .12), 1.2); rect(M, y, 1.2, 6.4, c);
+    txt(tit, M + 3.5, y + 4.4, { b: true, s: 8.5, c });
+    txt(l.length + (l.length === 1 ? ' concepto' : ' conceptos'), M + 3.5 + doc.getTextWidth(T(tit)) * 8.5 / F + 4, y + 4.4, { c: MUT, s: 7 });
+    txt('Total ' + $$(t) + '  ·  ' + colTit.toLowerCase() + ' ' + $$(p) + '  ·  saldo ' + $$(s2), M + W - 3, y + 4.4, { a: 'right', b: true, s: 7.5 });
+    y += 8; encab(colTit);
+    const ord = l.slice().sort((a, b) => (n(a.dia) || 99) - (n(b.dia) || 99) || a.concepto.localeCompare(b.concepto));
+    ord.forEach((m, i) => fila(m, i)); y += 2.5; };
+
+  if (C.ing.length) { seccion('Ingresos', $$(C.cobrado) + ' cobrado de ' + $$(C.esperado), POS); grupo('Ingresos del mes', C.ing, POS, 'COBRADO'); }
+  if (C.gas.length) {
+    seccion('Gastos por categoría', $$(C.pagado) + ' pagado de ' + $$(pagBase), ACC);
+    const porCat = {}; C.gas.forEach(m => { const k = m.categoria || 'Otros'; (porCat[k] = porCat[k] || []).push(m); });
+    Object.keys(porCat).sort((a, b) => sum(porCat[b], m => n(m.monto)) - sum(porCat[a], m => n(m.monto))).forEach(k => grupo(k, porCat[k], colCat[k] || '#5B6B7F', 'PAGADO'));
+  }
+  /* Total final */
+  cabe(10); rect(M, y, W, 7.5, INK, 1.5);
+  txt('TOTAL DEL MES', M + 4, y + 4.9, { b: true, c: '#FFFFFF' });
+  txt('Gastos ' + $$(C.gastos) + '   ·   Pagado ' + $$(C.pagado) + '   ·   Pendiente ' + $$(C.pendiente) + (C.transferido ? '   ·   Al sig. mes ' + $$(C.transferido) : '') + '   ·   Balance ' + (C.real < 0 ? '-' : '') + $$(Math.abs(C.real)), M + W - 4, y + 4.9, { a: 'right', b: true, c: '#FFFFFF' });
+  y += 10;
+
+  /* ---------- Pie de página ---------- */
+  const tp = doc.getNumberOfPages();
+  for (let i = 1; i <= tp; i++) { doc.setPage(i); color(LINE, 'd'); doc.setLineWidth(0.2); doc.line(M, PH - M - 3.6, M + W, PH - M - 3.6);
+    txt('Gastos Juances · ' + etqL(mes), M, PH - M - 0.6, { s: 6.8, c: MUT }); txt('Página ' + i + ' de ' + tp, M + W, PH - M - 0.6, { a: 'right', s: 6.8, c: MUT }); }
+  return { doc, nombre: 'Gastos Juances ' + etqL(mes) + '.pdf' };
+}
+/* ================== v2.17 · Comprobante de compra (Planes) ==================
+   Compras de tarjeta (a meses o de una exhibición) con sus tickets adjuntos. */
+const comprasCompr = () => (S.planes || []).filter(p => p.tipo === 'Apartado' && p.modo === 'tarjeta' && tarjetaDe(p));
+const fLarga = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+function datoCompra(p){
+  const i = msiInfo(p), t = tarjetaDe(p);
+  return { p, t, nombre: p.nombre, notas: p.notas || '', fecha: p.fechaCompra || '', total: r2(n(p.total)), n: i.n, men: r2(i.men), unico: i.n === 1,
+    primer: fechaPagoTxt(t, p.inicio), termina: etq(i.termina), adj: comprobantesDe('plan:' + p.id) };
+}
+function sheetCompraSel(){
+  const l = comprasCompr().map(datoCompra).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || String(b.p.creado || '').localeCompare(String(a.p.creado || '')));
+  UI.coSel = { sel: {} };
+  const grupos = {}; l.forEach(d => { (grupos[d.t.id] = grupos[d.t.id] || []).push(d); });
+  openSheet(`<h2>Comprobante de compra</h2><p class="lead">Elige las compras que quieres mandar. Las más recientes van arriba; 📎 indica que tiene tickets adjuntos.</p>
+    <div class="efe">${Object.keys(grupos).map(tid => { const g = grupos[tid], t = g[0].t;
+      return `<div class="abcat"><label class="efc"><input type="checkbox" data-act="coCat" data-cat="${tid}"><span><b><i class="tjdot" style="background:${colorTj(t)}"></i>${esc(t.nombre)}</b><small>${g.length} ${g.length === 1 ? 'compra' : 'compras'}</small></span></label></div>
+      ${g.map(d => `<div class="efr sub"><label class="efc"><input type="checkbox" data-act="coCon" data-id="${d.p.id}" data-cat="${tid}"><span><b>${esc(d.nombre)}</b><small>${d.fecha ? fLarga(d.fecha) + ' · ' : ''}${fmt(d.total)} · ${d.unico ? 'una exhibición' : d.n + ' meses de ' + fmt(d.men)}${d.adj.length ? ' · 📎' + d.adj.length : ''}</small></span></label></div>`).join('')}`; }).join('')}</div>
+    <div class="efetot"><span>Seleccionadas · <span id="coN">0 compras</span></span><b class="num" id="coT">$0.00</b></div>
+    <div class="acts"><button class="btn ghost" data-act="closeSheet">Cancelar</button><button class="btn" data-act="submit">Generar comprobante</button></div>`,
+    async () => {
+      const ds = comprasCompr().filter(p => UI.coSel.sel[p.id]).map(datoCompra).sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+      if (!ds.length) return toast('Elige al menos una compra', true);
+      await comprobanteCompra(ds);
+    });
+  coTotal();
+}
+function coTotal(){
+  if (!UI.coSel) return; const ds = comprasCompr().filter(p => UI.coSel.sel[p.id]);
+  if ($('#coT')) { $('#coT').textContent = fmt(sum(ds, p => n(p.total))); $('#coN').textContent = ds.length + (ds.length === 1 ? ' compra' : ' compras'); }
+  document.querySelectorAll('input[data-act="coCat"]').forEach(cb => { const hs = [...document.querySelectorAll(`input[data-act="coCon"][data-cat="${cb.dataset.cat}"]`)]; const k = hs.filter(h => h.checked).length; cb.checked = k === hs.length && k > 0; cb.indeterminate = k > 0 && k < hs.length; });
+}
+/* Descarga los tickets (fotos y PDF) desde Drive */
+async function cargarTickets(ds){
+  const ids = []; ds.forEach(d => d.adj.forEach(c => ids.push({ c, d })));
+  const out = [];
+  for (const { c, d } of ids) {
+    try { const r = await rpc('verComprobante', c.id); const bin = atob(r.base64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const blob = new Blob([u8], { type: r.mime }), it = { compra: d.nombre, nombre: r.nombre, mime: r.mime, blob };
+      if (/^image\//.test(r.mime)) it.img = await new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = URL.createObjectURL(blob); });
+      out.push(it);
+    } catch(e) { out.push({ compra: d.nombre, nombre: c.nombre || 'ticket', error: true }); }
+  }
+  return out;
+}
+async function comprobanteCompra(ds){
+  const hay = sum(ds, d => d.adj.length);
+  busyOn('Preparando comprobante', hay ? 'Descargando ' + hay + (hay === 1 ? ' ticket' : ' tickets') + ' de tu Drive' : 'Armando la imagen');
+  let tk = [];
+  try { tk = hay ? await cargarTickets(ds) : []; } catch(e) {}
+  const cuando = new Date(), T = { total: r2(sum(ds, d => d.total)), men: r2(sum(ds.filter(d => !d.unico), d => d.men)) };
+  UI.coRec = { ds, tk, cuando, T }; UI.coBlob = null;
+  try { UI.coBlob = await imagenCompra(UI.coRec); } catch(e) {}
+  busyOff(true, 'Listo');
+  const url = UI.coBlob ? URL.createObjectURL(UI.coBlob) : '';
+  const fallo = tk.filter(x => x.error).length;
+  openSheet(`<h2>Comprobante de compra</h2><p class="lead">${ds.length} ${ds.length === 1 ? 'compra' : 'compras'} · ${fmt(T.total)} registrados${hay ? ' · ' + (hay - fallo) + ' ' + (hay - fallo === 1 ? 'ticket' : 'tickets') : ''}</p>
+    ${fallo ? `<div class="check">No se pudieron descargar ${fallo} ${fallo === 1 ? 'ticket' : 'tickets'}. Revisa tu conexión y vuelve a generarlo.</div>` : ''}
+    ${url ? `<img class="compview" src="${url}" alt="Comprobante de compra" style="max-height:62vh;object-fit:contain;background:#F4F4F6">` : ''}
+    <div class="acts"><button class="btn ghost" data-act="cerrarSheet">Listo</button><button class="btn" data-act="coCompartir">Compartir imagen${tk.some(x => x.blob) ? ' y tickets' : ''}</button></div>`);
+}
+function imagenCompra(rec){
+  return new Promise(resolve => {
+    const W = 1080, P = 72, INK = '#16181D', MUT = '#6B6F78', RED = '#C8102E', GRN = '#2E7D4F';
+    const SANS = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+    const { ds, tk, T } = rec, tjs = [...new Set(ds.map(d => d.t.nombre))], ct = colorTj(ds[0].t);
+    const tmp = document.createElement('canvas').getContext('2d');
+    const lineas = (x, t, w, max) => { const ps = String(t).split(/\s+/).filter(Boolean), out = []; let cur = '';
+      ps.forEach(p => { const k = cur ? cur + ' ' + p : p; if (x.measureText(k).width <= w) cur = k; else { if (cur) out.push(cur); cur = p; } }); if (cur) out.push(cur);
+      if (out.length > max) { out.length = max; let u = out[max - 1]; while (u.length > 1 && x.measureText(u + '…').width > w) u = u.slice(0, -1); out[max - 1] = u + '…'; } return out; };
+    const fotos = tk.filter(x => x.img), otros = tk.filter(x => !x.img);
+    const dibujar = (x, H) => {
+      const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+      const txt = (t, X, Y, f, c, al) => { if (!H) return; x.font = f; x.fillStyle = c; x.textAlign = al || 'left'; x.fillText(t, X, Y); x.textAlign = 'left'; };
+      if (H) { x.fillStyle = '#F4F4F6'; x.fillRect(0, 0, W, H); rr(36, 36, W - 72, H - 72, 36); x.fillStyle = '#FFFFFF'; x.fill();
+        x.save(); rr(36, 36, W - 72, H - 72, 36); x.clip(); x.fillStyle = ct; x.fillRect(36, 36, W - 72, 14); x.restore();
+        rr(P, 96, 84, 84, 20); x.fillStyle = RED; x.fill(); x.textBaseline = 'middle'; txt('J', P + 42, 141, '700 58px ' + SANS, '#FFFFFF', 'center'); x.textBaseline = 'alphabetic'; }
+      txt('Gastos Juances', P + 108, 132, '700 40px ' + SANS, INK); x.font = '400 28px ' + SANS;
+      txt(lineas(x, 'Comprobante de compra · ' + tjs.join(', '), W - 2 * P - 108, 1)[0], P + 108, 172, '400 28px ' + SANS, MUT);
+      txt((ds.length + (ds.length === 1 ? ' COMPRA' : ' COMPRAS') + ' CON TARJETA').toUpperCase(), P, 286, '600 26px ' + SANS, MUT);
+      txt(fmt(T.total), P, 384, '400 92px ' + SERIF, INK); x.font = '400 92px ' + SERIF; const wT = x.measureText(fmt(T.total)).width;
+      txt('registrados', P + wT + 18, 384, '400 32px ' + SANS, MUT);
+      txt('Registrado al ' + rec.cuando.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), P, 432, '400 28px ' + SANS, MUT);
+      if (H) { x.save(); x.translate(W - 250, 300); x.rotate(-0.16); const sc = 'rgba(46,125,79,.9)';
+        x.strokeStyle = sc; x.lineWidth = 7; rr(-200, -74, 400, 148, 18); x.stroke(); x.lineWidth = 3; rr(-186, -60, 372, 120, 12); x.stroke();
+        x.fillStyle = sc; x.textAlign = 'center'; x.font = '800 44px ' + SANS; x.fillText('COMPRA', 0, -8); x.font = '800 32px ' + SANS; x.fillText('REGISTRADA', 0, 30);
+        x.font = '600 20px ' + SANS; x.fillText(rec.cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), 0, 56); x.restore(); }
+      let y = 488;
+      ds.forEach(d => {
+        if (H) { x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2); }
+        y += 54; x.font = '700 34px ' + SANS; const tl = lineas(x, d.nombre, W - 2 * P - 250, 2);
+        tl.forEach((l, i) => txt(l, P, y + i * 42, '700 34px ' + SANS, INK));
+        txt(fmt(d.total), W - P, y, '700 36px ' + SANS, INK, 'right');
+        y += (tl.length - 1) * 42 + 40;
+        const det = (d.fecha ? 'Compra ' + fLarga(d.fecha) + ' · ' : '') + d.t.nombre + (d.adj.length ? ' · ' + d.adj.length + (d.adj.length === 1 ? ' ticket' : ' tickets') : '');
+        x.font = '400 26px ' + SANS; txt(lineas(x, det, W - 2 * P, 1)[0], P, y, '400 26px ' + SANS, MUT);
+        y += 44;
+        const pl = d.unico ? 'Una exhibición · se paga el ' + d.primer : d.n + ' meses de ' + fmt(d.men) + ' · del ' + d.primer + ' a ' + d.termina;
+        x.font = '600 26px ' + SANS; const pw = Math.min(W - 2 * P, x.measureText(pl).width + 36);
+        if (H) { rr(P, y - 32, pw, 46, 23); x.fillStyle = d.unico ? 'rgba(37,99,168,.1)' : 'rgba(46,125,79,.12)'; x.fill(); }
+        txt(lineas(x, pl, pw - 36, 1)[0], P + 18, y, '600 26px ' + SANS, d.unico ? '#2563A8' : GRN);
+        y += 30;
+        if (d.notas) { x.font = '400 26px ' + SANS; lineas(x, d.notas, W - 2 * P, 3).forEach(l => { y += 36; txt(l, P, y, '400 26px ' + SANS, INK); }); y += 6; }
+        y += 26;
+      });
+      y += 6; const nl = T.men > 0.005 ? 2 : 1, bh = 46 * nl + 54;
+      if (H) { rr(P, y, W - 2 * P, bh, 20); x.fillStyle = 'rgba(46,125,79,.06)'; x.fill(); x.strokeStyle = GRN; x.lineWidth = 3; x.stroke(); }
+      let ty = y + 60;
+      if (T.men > 0.005) { txt('Mensualidad de las compras a meses', P + 30, ty, '400 30px ' + SANS, MUT); txt(fmt(T.men) + ' al mes', W - P - 30, ty, '400 30px ' + SANS, INK, 'right'); ty += 46; }
+      txt('Total registrado', P + 30, ty, '700 36px ' + SANS, INK); txt(fmt(T.total), W - P - 30, ty, '700 36px ' + SANS, GRN, 'right');
+      y += bh + 36;
+      if (tk.length) {
+        y += 30; txt('TICKETS ADJUNTOS', P, y, '600 26px ' + SANS, MUT); y += 20;
+        const cw = fotos.length === 1 ? W - 2 * P : (W - 2 * P - 24) / 2;
+        for (let i = 0; i < fotos.length; i += (fotos.length === 1 ? 1 : 2)) {
+          const fila = fotos.slice(i, i + (fotos.length === 1 ? 1 : 2));
+          const hs = fila.map(f => Math.min(fotos.length === 1 ? 1400 : 900, cw * f.img.height / f.img.width));
+          const fh = Math.max(...hs);
+          fila.forEach((f, j) => { const X = P + j * (cw + 24), h = hs[j];
+            if (H) { x.save(); rr(X, y + 14, cw, h, 14); x.clip(); x.drawImage(f.img, X, y + 14, cw, h); x.restore(); rr(X, y + 14, cw, h, 14); x.strokeStyle = '#D9DAE0'; x.lineWidth = 2; x.stroke(); }
+            x.font = '400 22px ' + SANS; txt(lineas(x, f.compra, cw, 1)[0], X, y + 14 + h + 32, '400 22px ' + SANS, MUT); });
+          y += 14 + fh + 50;
+        }
+        otros.forEach(o => { y += 40; x.font = '400 24px ' + SANS; txt(lineas(x, (o.error ? '⚠ No se pudo descargar: ' : '📄 Se envía aparte: ') + o.nombre + ' (' + o.compra + ')', W - 2 * P, 1)[0], P, y, '400 24px ' + SANS, o.error ? RED : MUT); });
+        y += 20;
+      }
+      y += 30;
+      txt('Montos registrados en la plataforma. El total del ticket aparece en la foto.', P, y, '400 24px ' + SANS, MUT);
+      txt(ds.length + (ds.length === 1 ? ' compra' : ' compras') + ' · ' + ((S.yo && (S.yo.nombre || S.yo.email)) || ''), P, y + 36, '400 24px ' + SANS, MUT);
+      txt('Generado con Gastos Juances', P, y + 72, '400 22px ' + SANS, '#9A9DA5');
+      return y + 72 + 70;
+    };
+    const H = Math.ceil(dibujar(tmp, 0));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; dibujar(c.getContext('2d'), H);
+    c.toBlob(b => resolve(b), 'image/png');
+  });
+}
+async function compartirCompra(){
+  const rec = UI.coRec; if (!rec) return;
+  const blob = UI.coBlob || await imagenCompra(rec);
+  const base = rec.ds.length === 1 ? 'Compra ' + rec.ds[0].nombre.replace(/[\\/:*?"<>|]/g, '').slice(0, 40) : 'Compras ' + rec.ds.length;
+  const files = [new File([blob], base + ' ' + hoyISO() + '.png', { type: 'image/png' })].concat(rec.tk.filter(x => x.blob).map(x => new File([x.blob], x.nombre, { type: x.mime })));
+  if (navigator.canShare) {
+    for (const fs of [files, files.slice(0, 1)]) { if (navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: 'Comprobante de compra' }); return; } catch(e) { if (e.name === 'AbortError') return; } } }
+  }
+  files.forEach((f, i) => setTimeout(() => { const url = URL.createObjectURL(f), a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }, i * 400));
+  toast(files.length > 1 ? 'Imagen y tickets descargados' : 'Imagen descargada');
 }
 async function reportePlanesPDF(){
   busyOn('Generando reporte', 'Armando el PDF en tu dispositivo');
@@ -3882,6 +4314,10 @@ Object.assign(ACT, {
   nuevoMsi: d => { UI.planModo = 'tarjeta'; sheetPlan(null, 'Apartado', d.t); },
   nuevaSus: d => { UI.planModo = null; sheetSus(null, d.t); },
   pdfPlanes: () => reportePlanesPDF(),
+  compraSel: () => sheetCompraSel(),
+  coCat: (d, el) => { document.querySelectorAll(`input[data-act="coCon"][data-cat="${d.cat}"]`).forEach(h => { h.checked = el.checked; UI.coSel.sel[h.dataset.id] = el.checked; h.closest('.efr').classList.toggle('on', el.checked); }); coTotal(); },
+  coCon: (d, el) => { UI.coSel.sel[d.id] = el.checked; el.closest('.efr').classList.toggle('on', el.checked); coTotal(); },
+  coCompartir: () => compartirCompra(),
   primerManual: () => { const i = $('#plPrim'); if (!i) return; i.classList.toggle('hidden'); if (!i.classList.contains('hidden') && !i.value) { const tj = (S.planes || []).find(t => t.id === val('plTj')); const f = val('plFecha'); if (f && tj) i.value = primerPagoDe(f, n(tj.diaCorte), n(tj.diaPago)); } recalcPlan(); },
   usarSug: d => { $('#plHechos').value = d.k; recalcPlan(); },
   marcaMsi: d => sheetMarca(d.m, d.o),
