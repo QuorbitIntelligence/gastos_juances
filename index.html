@@ -602,6 +602,34 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 .ahmv .mvr em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}.ahmv .in{color:#3B6D11;font-weight:700}.ahmv .out{color:#993C1D;font-weight:700}
 .ahpick{display:grid;gap:6px;margin-bottom:10px}.ahp{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
 .ahp:has(input:checked){border-color:var(--ah);background:var(--ahs)}.ahp b{display:block;font-size:14px}.ahp small{color:var(--muted);font-size:11.5px}
+.nbox{margin-top:4px}
+.nbox .nsug{display:flex;flex-wrap:wrap;gap:6px}
+.nbox.foco .nsug:not(:empty){margin:4px 0 2px}
+.nchip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 11px;font-size:13px;line-height:1.2;text-align:left;max-width:100%;cursor:pointer}
+.nchip.std{border-color:#E8B800;background:rgba(255,193,7,.16)}
+.nchip:active{transform:scale(.97)}
+.nfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;min-height:18px}
+.nstar{background:none;border:0;padding:2px 0;font-size:12px;color:var(--mut);cursor:pointer}
+.nstar.on{color:#B58900;font-weight:600}
+.ncnt{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.ncnt.lim{color:#D9480F;font-weight:600}
+textarea.ntx{resize:none;overflow:hidden;min-height:42px;line-height:1.35}
+textarea.abnota{min-height:38px;padding:8px}
+.abadd .nbox{padding:0 8px 6px;background:var(--soft)}
+.sbrep{margin-top:8px}
+.ahrep{font-size:12.5px;background:var(--soft);border-radius:9px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ahrep .link{margin-left:auto}
+.ahrep.av{background:rgba(255,154,60,.16);color:#B4530B;font-weight:600}
+.ahrep.prev{background:rgba(155,234,44,.14)}
+.rpic{font-style:normal;margin-right:4px;font-size:.9em}
+.sobre .ahav{display:block;font-weight:700;color:#8A4B00;margin-top:2px}
+.rnres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.rnres div{background:var(--soft);border-radius:10px;padding:9px 10px}
+.rnres span{display:block;font-size:11.5px;color:var(--mut)}
+.rnres b{font-size:17px}
+.stdadd{display:flex;gap:6px;flex-wrap:wrap}
+.stdadd input{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field)}
+.stdadd select{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field)}
 </style>
 </head>
 <body>
@@ -633,7 +661,7 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.18.0';
+var API_VERSION = '2.19.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
   Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado', 'arrastre'],
@@ -652,10 +680,11 @@ var TABLAS = {
   Planes: ['id', 'usuario', 'tipo', 'nombre', 'concepto', 'diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'inicio', 'previo', 'notas', 'activo', 'creado', 'modo', 'tarjetaId', 'fechaCompra', 'pagosHechos', 'primerPago', 'marcas', 'hasta', 'precios'],
   Comprobantes: ['id', 'usuario', 'movId', 'fileId', 'nombre', 'mime', 'tamano', 'fecha'],
   Reasignaciones: ['id', 'usuario', 'mes', 'deMovId', 'aMovId', 'abonoId', 'monto', 'fecha', 'nota', 'creado'],
-  Sobres: ['id', 'usuario', 'nombre', 'meta', 'fechaMeta', 'ubicacion', 'notas', 'estado', 'creado', 'cerrado'],
-  SobreMovs: ['id', 'usuario', 'sobreId', 'fecha', 'tipo', 'monto', 'nota', 'destino', 'movId', 'abonoId', 'parId', 'creado']
+  Sobres: ['id', 'usuario', 'nombre', 'meta', 'fechaMeta', 'ubicacion', 'notas', 'estado', 'creado', 'cerrado', 'repetir', 'sigFecha', 'sigMeta', 'cicloDe'],
+  SobreMovs: ['id', 'usuario', 'sobreId', 'fecha', 'tipo', 'monto', 'nota', 'destino', 'movId', 'abonoId', 'parId', 'creado'],
+  NotasStd: ['id', 'usuario', 'texto', 'campo', 'creado']
 };
-var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'], Reasignaciones: ['monto'], Sobres: ['meta'], SobreMovs: ['monto'] };
+var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'], Reasignaciones: ['monto'], Sobres: ['meta', 'sigMeta'], SobreMovs: ['monto'] };
 var MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 var ESTATUS = { Ingreso: ['', 'Pendiente', 'Parcial', 'Cobrado'], Gasto: ['', 'Pendiente', 'Parcial', 'Pagado', 'Transferir'] };
 var UCONFIG_EDITABLE = ['minutosReapertura', 'umbralJusto'];
@@ -771,6 +800,7 @@ function estado_() {
     reasignaciones: mios_('Reasignaciones'),
     sobres: mios_('Sobres'),
     sobreMovs: mios_('SobreMovs'),
+    notasStd: mios_('NotasStd'),
     bitacora: leerCola_('Bitacora', 800).filter(function (b) { return b.usuario === USR.email; }).slice(-200).reverse(),
     presupuestos: mios_('Presupuestos'),
     planes: mios_('Planes'),
@@ -884,7 +914,7 @@ function api_agregarAbono_(movId, monto, fecha, nota) {
       abonos.push({ id: uid_(), movId: movId, fecha: (m.actualizado || ahora).slice(0, 10), monto: r2_(aplicado_(m)), nota: 'Registrado antes del historial', creado: ahora });
     }
     var f = texto_(fecha, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) f = hoyStr_();
-    abonos.push({ id: uid_(), movId: movId, fecha: f, monto: v, nota: texto_(nota, 200), creado: ahora });
+    abonos.push({ id: uid_(), movId: movId, fecha: f, monto: v, nota: texto_(nota, 500), creado: ahora });
     recalcularMov_(m, abonos);
     guardarMios_('Abonos', abonos);
     guardarMios_('Movimientos', lista);
@@ -1043,7 +1073,7 @@ function api_guardarConcepto_(d) {
     if (!nombre) throw new Error('Escribe el nombre del concepto.');
     var c = { id: previo ? previo.id : uid_(), concepto: nombre, tipo: d.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto',
       categoria: texto_(d.categoria, 60), recurrente: !!d.recurrente, dia: campoNum_(d.dia, 'Día'),
-      desde: texto_(d.desde, 7), hasta: texto_(d.hasta, 7), notas: texto_(d.notas, 300),
+      desde: texto_(d.desde, 7), hasta: texto_(d.hasta, 7), notas: texto_(d.notas, 500),
       montoFijo: d.montoFijo !== undefined ? campoNum_(d.montoFijo, 'Monto fijo') : (previo ? previo.montoFijo : ''),
       fondo: d.fondo !== undefined ? texto_(d.fondo, 120) : (previo ? (previo.fondo || '') : '') };
     if (c.fondo === c.concepto) c.fondo = '';
@@ -1174,6 +1204,7 @@ function alertasDe_(email) {
   res.cortes = leer_('Planes').filter(function (p) { return p.usuario === email && p.tipo === 'Tarjeta' && p.activo !== 'No' && num_(p.diaCorte) > 0; })
     .filter(function (p) { var ult = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(); var dc = Math.min(num_(p.diaCorte), ult); return dc === hoy.getDate() || dc === hoy.getDate() + 1; })
     .map(function (p) { var ult = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(); return { nombre: p.nombre, hoy: Math.min(num_(p.diaCorte), ult) === hoy.getDate() }; });
+  res.ahorros = avisosAhorro_(email, hoy);
   return res;
 }
 function textoAlertas_(a) {
@@ -1185,6 +1216,7 @@ function textoAlertas_(a) {
   if (a.proximos.length) partes.push(a.proximos.length + ' en 3 días (' + fm(tot(a.proximos)) + ')');
   (a.cortes || []).forEach(function (x) { partes.push('corte ' + (x.hoy ? 'hoy' : 'mañana') + ': ' + x.nombre); });
   (a.presupuestos || []).forEach(function (x) { partes.push(x.categoria + ' excedido por $' + x.exceso); });
+  (a.ahorros || []).forEach(function (x) { partes.push(x.nombre + ': faltan ' + fm(x.falta) + ' y ' + (x.meses === 1 ? '1 mes' : x.meses + ' meses')); });
   return partes.join(' · ');
 }
 
@@ -1244,7 +1276,7 @@ function prepararUsuarioNuevo_(email) {
 function rpcTabla_() {
   return {
     estado: api_estado_, version: api_version_, guardarMov: api_guardarMov_, borrarMov: api_borrarMov_,
-    guardarSobre: api_guardarSobre_, borrarSobre: api_borrarSobre_, cerrarSobre: api_cerrarSobre_, movSobre: api_movSobre_, traspasoSobre: api_traspasoSobre_, borrarMovSobre: api_borrarMovSobre_, pasarSaldo: api_pasarSaldo_, restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
+    guardarSobre: api_guardarSobre_, borrarSobre: api_borrarSobre_, cerrarSobre: api_cerrarSobre_, renovarSobre: api_renovarSobre_, guardarNotaStd: api_guardarNotaStd_, borrarNotaStd: api_borrarNotaStd_, movSobre: api_movSobre_, traspasoSobre: api_traspasoSobre_, borrarMovSobre: api_borrarMovSobre_, pasarSaldo: api_pasarSaldo_, restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
     copiarAnterior: api_copiarAnterior_, cerrarMes: api_cerrarMes_, reabrirMes: api_reabrirMes_, generarMes: api_generarMes_,
     guardarConcepto: api_guardarConcepto_, borrarConcepto: api_borrarConcepto_, guardarCategoria: api_guardarCategoria_,
     borrarCategoria: api_borrarCategoria_, guardarConfig: api_guardarConfig_,
@@ -1343,7 +1375,7 @@ function api_guardarPlan_(d) {
       limite: tipo === 'Tarjeta' ? campoNum_(d.limite, 'Límite') : '',
       total: tipo === 'Apartado' ? campoNum_(d.total, 'Total') : '', mensualidad: tipo === 'Apartado' ? campoNum_(d.mensualidad, 'Mensualidad') : '',
       pagos: tipo === 'Apartado' ? campoNum_(d.pagos, 'Número de pagos') : '', inicio: tipo === 'Apartado' ? (texto_(d.inicio, 7) || mesActual_()) : '',
-      previo: campoNum_(d.previo, 'Pagado antes'), notas: texto_(d.notas, 300), activo: d.activo === false ? 'No' : 'Sí',
+      previo: campoNum_(d.previo, 'Pagado antes'), notas: texto_(d.notas, 500), activo: d.activo === false ? 'No' : 'Sí',
       creado: previo ? previo.creado : iso_(ahora_()),
       modo: tipo === 'Apartado' && d.modo === 'tarjeta' ? 'tarjeta' : (tipo === 'Apartado' ? 'directo' : ''),
       tarjetaId: '', fechaCompra: '', pagosHechos: '', primerPago: '', marcas: previo ? (previo.marcas || '') : '', hasta: '', precios: '' };
@@ -1499,6 +1531,8 @@ function itemsAlerta_(a) {
     out.push({ tag: 'gj-' + x.id, titulo: 'Vence ' + (x.dias === 1 ? 'mañana' : 'en ' + x.dias + ' días') + ' · ' + x.concepto, cuerpo: fm(x.saldo) + ' · fecha límite ' + ff(x.fecha) + '.', nivel: 'proximo', dias: x.dias, item: x }); });
   (a.cortes || []).forEach(function (x) { out.push({ tag: 'gj-corte-' + x.nombre, titulo: 'Fecha de corte ' + (x.hoy ? 'hoy' : 'mañana') + ' · ' + x.nombre, cuerpo: 'Revisa tus compras con esta tarjeta.', nivel: 'corte' }); });
   (a.presupuestos || []).forEach(function (x) { out.push({ tag: 'gj-pres-' + x.categoria, titulo: 'Presupuesto excedido · ' + x.categoria, cuerpo: 'Excedido por ' + fm(x.exceso) + ' (' + fm(x.gastado) + ' de ' + fm(x.tope) + ', ' + x.pct + '%).', nivel: 'presupuesto' }); });
+  (a.ahorros || []).forEach(function (x) { out.push({ tag: 'gj-ah-' + x.id, titulo: '⏰ ' + (x.meses === 1 ? 'Falta 1 mes' : 'Faltan ' + x.meses + ' meses') + ' · ' + x.nombre,
+    cuerpo: 'Llevas ' + fm(x.saldo) + ' de ' + fm(x.meta) + '. Te faltan ' + fm(x.falta) + ' para el ' + ff(x.fecha) + ' (unos ' + fm(x.quincena) + ' por quincena).', nivel: 'ahorro' }); });
   return out;
 }
 
@@ -1711,7 +1745,7 @@ function api_reasignar_(d) {
     if (!abonos.some(function (x) { return x.movId === a.id; }) && aplicado_(a) > 0)
       abonos.push({ id: uid_(), movId: a.id, fecha: (a.actualizado || ahora).slice(0, 10), monto: r2_(aplicado_(a)), nota: 'Registrado antes del historial', creado: ahora });
     var f = texto_(d.fecha, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) f = hoyStr_();
-    var nota = texto_(d.nota, 200), rid = uid_(), aid = uid_();
+    var nota = texto_(d.nota, 500), rid = uid_(), aid = uid_();
     abonos.push({ id: aid, movId: a.id, fecha: f, monto: v, nota: 'Tomado de ' + de.concepto + (nota ? ' · ' + nota : ''), creado: ahora, reasId: rid });
     de.monto = r2_(num_(de.monto) - v);
     recalcularMov_(a, abonos); estatusTrasMonto_(de, abonos);
@@ -1869,8 +1903,17 @@ function api_guardarSobre_(d) {
     if (l.some(function (x) { return x.nombre.toLowerCase() === nombre.toLowerCase() && x.id !== (previo && previo.id) && x.estado !== 'cerrado'; })) throw new Error('Ya tienes un ahorro con ese nombre.');
     var meta = campoNum_(d.meta, 'Meta'); if (meta === '' || meta <= 0) throw new Error('La meta debe ser mayor a cero.');
     var fm = texto_(d.fechaMeta, 10); if (fm && !/^\d{4}-\d{2}(-\d{2})?$/.test(fm)) throw new Error('Fecha meta no válida.');
-    var s = { id: previo ? previo.id : uid_(), nombre: nombre, meta: meta, fechaMeta: fm, ubicacion: texto_(d.ubicacion, 80), notas: texto_(d.notas, 300),
-      estado: previo ? previo.estado : 'activo', creado: previo ? previo.creado : iso_(ahora_()), cerrado: previo ? (previo.cerrado || '') : '' };
+    var rp = ['anual', 'manual'].indexOf(d.repetir) >= 0 ? d.repetir : 'no', sf = texto_(d.sigFecha, 10), sm = '';
+    if (rp !== 'no') {
+      if (rp === 'anual' && !sf && fm) sf = sigAnual_(fm);
+      if (sf && !/^\d{4}-\d{2}-\d{2}$/.test(sf)) throw new Error('Fecha del siguiente no válida.');
+      if (rp === 'manual' && !sf) throw new Error('Escribe la fecha del siguiente ciclo.');
+      if (sf && fm && sf <= fm) throw new Error('La fecha del siguiente debe ser posterior a la fecha meta.');
+      sm = campoNum_(d.sigMeta, 'Meta del siguiente'); if (sm === '' || sm <= 0) sm = meta;
+    } else sf = '';
+    var s = { id: previo ? previo.id : uid_(), nombre: nombre, meta: meta, fechaMeta: fm, ubicacion: texto_(d.ubicacion, 120), notas: texto_(d.notas, 500),
+      estado: previo ? previo.estado : 'activo', creado: previo ? previo.creado : iso_(ahora_()), cerrado: previo ? (previo.cerrado || '') : '',
+      repetir: rp, sigFecha: sf, sigMeta: sm, cicloDe: previo ? (previo.cicloDe || '') : '' };
     if (previo) l = l.map(function (x) { return x.id === s.id ? s : x; }); else l.push(s);
     guardarMios_('Sobres', l);
     log_(previo ? 'AHORRO EDITADO' : 'AHORRO NUEVO', '', s.nombre + ' · meta $' + meta + (fm ? ' para ' + fm : ''));
@@ -1899,6 +1942,70 @@ function api_cerrarSobre_(id, cerrar) {
     return estado_();
   });
 }
+/* v2.19 · Ahorros que se repiten: abre el siguiente ciclo, pasa el sobrante y cierra el anterior */
+function sigAnual_(f) { var p = String(f).split('-'), y = +p[0] + 1, m = +p[1], d = +(p[2] || 28), ult = new Date(y, m, 0).getDate(); return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + Math.min(d, ult)).slice(-2); }
+function nombreCiclo_(nombre, fecha) {
+  var base = String(nombre).replace(/\s*[·\-–]?\s*(19|20)\d{2}\s*$/, '').trim() || String(nombre);
+  return base + ' · ' + String(fecha).slice(0, 4);
+}
+function api_renovarSobre_(d) {
+  return conLock_(function () {
+    var l = mios_('Sobres'), s = l.filter(function (x) { return x.id === d.id; })[0]; if (!s) throw new Error('Ese ahorro ya no existe.');
+    if (l.some(function (x) { return x.cicloDe === s.id; })) throw new Error('Ya abriste el siguiente ciclo de este ahorro.');
+    var fm = texto_(d.fechaMeta, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(fm)) throw new Error('Escribe la fecha meta del nuevo ciclo.');
+    var meta = campoNum_(d.meta, 'Meta'); if (meta === '' || meta <= 0) throw new Error('La meta debe ser mayor a cero.');
+    var nombre = texto_(d.nombre, 80) || nombreCiclo_(s.nombre, fm);
+    if (l.some(function (x) { return x.nombre.toLowerCase() === nombre.toLowerCase() && x.id !== s.id && x.estado !== 'cerrado'; })) throw new Error('Ya tienes un ahorro con ese nombre.');
+    var ahora = iso_(ahora_()), rp = s.repetir === 'manual' ? 'manual' : 'anual';
+    var nv = { id: uid_(), nombre: nombre, meta: meta, fechaMeta: fm, ubicacion: s.ubicacion || '', notas: s.notas || '', estado: 'activo', creado: ahora, cerrado: '',
+      repetir: rp, sigFecha: rp === 'anual' ? sigAnual_(fm) : '', sigMeta: meta, cicloDe: s.id };
+    var movs = mios_('SobreMovs'), saldo = saldoSobre_(s.id, movs), hoy = hoyStr_();
+    if (saldo > 0.005) {
+      var i1 = uid_(), i2 = uid_();
+      movs.push({ id: i1, sobreId: s.id, fecha: hoy, tipo: 'traspaso_sal', monto: saldo, nota: 'Sobrante al siguiente ciclo «' + nombre + '»', destino: '', movId: '', abonoId: '', parId: i2, creado: ahora });
+      movs.push({ id: i2, sobreId: nv.id, fecha: hoy, tipo: 'traspaso_ent', monto: saldo, nota: 'Sobrante de «' + s.nombre + '»', destino: '', movId: '', abonoId: '', parId: i1, creado: ahora });
+      guardarMios_('SobreMovs', movs);
+    }
+    s.estado = 'cerrado'; s.cerrado = ahora;
+    l.push(nv); guardarMios_('Sobres', l);
+    log_('AHORRO NUEVO CICLO', '', s.nombre + ' → ' + nombre + ' · meta $' + meta + ' para ' + fm + (saldo > 0.005 ? ' · pasó sobrante $' + saldo : ''));
+    return estado_();
+  });
+}
+/* v2.19 · Notas estándar (con estrella), sincronizadas en la hoja */
+function api_guardarNotaStd_(d) {
+  return conLock_(function () {
+    var t = texto_(d && d.texto, 500); if (!t) throw new Error('Escribe la nota.');
+    var l = mios_('NotasStd'), k = normNota_(t);
+    if (l.some(function (x) { return normNota_(x.texto) === k; })) return estado_();
+    if (l.length >= 80) throw new Error('Llegaste al máximo de 80 notas estándar. Quita alguna en Ajustes.');
+    l.push({ id: uid_(), texto: t, campo: texto_(d.campo, 20), creado: iso_(ahora_()) });
+    guardarMios_('NotasStd', l);
+    return estado_();
+  });
+}
+function api_borrarNotaStd_(id) {
+  return conLock_(function () {
+    guardarMios_('NotasStd', mios_('NotasStd').filter(function (x) { return x.id !== id; }));
+    return estado_();
+  });
+}
+function normNota_(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+/* Avisos de ahorros: 3 meses y 1 mes antes (metas de 6 meses o más) o solo 1 mes antes */
+function avisosAhorro_(email, hoy) {
+  var movs = leer_('SobreMovs').filter(function (m) { return m.usuario === email; }), out = [];
+  leer_('Sobres').forEach(function (s) {
+    if (s.usuario !== email || s.estado === 'cerrado' || !s.fechaMeta) return;
+    var meta = num_(s.meta), saldo = saldoSobre_(s.id, movs); if (!(meta > 0) || saldo >= meta - 0.005) return;
+    var fm = String(s.fechaMeta).length === 7 ? s.fechaMeta + '-28' : String(s.fechaMeta).slice(0, 10), p = fm.split('-');
+    var fin = new Date(+p[0], +p[1] - 1, +p[2]), ini = s.creado ? new Date(String(s.creado).slice(0, 10) + 'T12:00:00') : hoy;
+    var dias = Math.round((fin - hoy) / 864e5), plazo = Math.round((fin - ini) / 864e5), marcas = plazo >= 180 ? [90, 30] : [30];
+    if (marcas.indexOf(dias) < 0) return;
+    out.push({ id: s.id, nombre: s.nombre, dias: dias, meses: Math.round(dias / 30), falta: r2_(meta - saldo), saldo: saldo, meta: meta, fecha: fm,
+      quincena: r2_(Math.ceil((meta - saldo) / Math.max(1, Math.ceil(dias / 15)))) });
+  });
+  return out;
+}
 /* d: {sobreId, tipo:'aporte'|'retiro'|'ajuste', monto, fecha, nota, destino, movId} */
 function api_movSobre_(d) {
   return conLock_(function () {
@@ -1910,7 +2017,7 @@ function api_movSobre_(d) {
     var movs = mios_('SobreMovs'), saldo = saldoSobre_(s.id, movs);
     if (tipo === 'retiro' && v > saldo + 0.005) throw new Error('El ahorro solo tiene $' + saldo.toFixed(2) + '.');
     if (tipo === 'ajuste' && saldo + v < -0.005) throw new Error('El ajuste dejaría el ahorro en negativo.');
-    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 200);
+    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 500);
     var mv = { id: uid_(), sobreId: s.id, fecha: f, tipo: tipo, monto: r2_(v), nota: nota, destino: '', movId: '', abonoId: '', parId: '', creado: ahora };
     var det = '';
     if (tipo === 'retiro') {
@@ -1941,7 +2048,7 @@ function api_traspasoSobre_(d) {
     var v = campoNum_(d.monto, 'Monto'); if (v === '' || v <= 0) throw new Error('El monto debe ser mayor a cero.');
     var movs = mios_('SobreMovs'), saldo = saldoSobre_(a.id, movs);
     if (v > saldo + 0.005) throw new Error(a.nombre + ' solo tiene $' + saldo.toFixed(2) + '.');
-    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 200), i1 = uid_(), i2 = uid_();
+    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 500), i1 = uid_(), i2 = uid_();
     movs.push({ id: i1, sobreId: a.id, fecha: f, tipo: 'traspaso_sal', monto: r2_(v), nota: 'A «' + b.nombre + '»' + (nota ? ' · ' + nota : ''), destino: '', movId: '', abonoId: '', parId: i2, creado: ahora });
     movs.push({ id: i2, sobreId: b.id, fecha: f, tipo: 'traspaso_ent', monto: r2_(v), nota: 'De «' + a.nombre + '»' + (nota ? ' · ' + nota : ''), destino: '', movId: '', abonoId: '', parId: i1, creado: ahora });
     guardarMios_('SobreMovs', movs);
@@ -1986,7 +2093,7 @@ function replicaEjecutar(S, fn, args) {
   var e = S.yo.email, cl = function (l) { return (l || []).map(function (r) { var o = JSON.parse(JSON.stringify(r)); o.usuario = e; return o; }); };
   __DB = {
     Movimientos: cl(S.movimientos), Meses: cl(S.meses), Conceptos: cl(S.conceptos), Categorias: cl(S.categorias), Abonos: cl(S.abonos),
-    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes), Reasignaciones: cl(S.reasignaciones), Sobres: cl(S.sobres), SobreMovs: cl(S.sobreMovs),
+    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes), Reasignaciones: cl(S.reasignaciones), Sobres: cl(S.sobres), SobreMovs: cl(S.sobreMovs), NotasStd: cl(S.notasStd),
     UConfig: [{ usuario: e, clave: 'minutosReapertura', valor: String(S.config && S.config.minutosReapertura || '30') }, { usuario: e, clave: 'umbralJusto', valor: String(S.config && S.config.umbralJusto || '1000') }],
     Usuarios: [{ email: e, nombre: S.yo.nombre || '', rol: 'Usuario', activo: 'Sí' }], Bitacora: [], Config: [], Dispositivos: [], Notificaciones: [], Sesiones: []
   };
@@ -2087,9 +2194,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.19.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.19.0', f: '28 dic 2026', c: ['Notas con sugerencias: al escribir aparecen como botones las notas que ya usaste y se parecen (con cualquier palabra, sin importar acentos); primero las del mismo tipo', 'Notas estándar: guarda con ☆ las que más usas; salen primero, se ven igual en el teléfono y en la PC, y se administran en Ajustes', 'Todas las notas aceptan hasta 500 caracteres, con una caja que crece sola y un contador', 'Ahorros que se repiten: «¿Se repite?» No, Cada año (misma fecha del año siguiente) u Otra fecha, con la meta del siguiente', 'Al cerrar un ahorro que se repite te propone abrir el del siguiente año: el sobrante pasa solo y el nuevo muestra cuánto usaste el año pasado', 'Aviso en el teléfono 3 meses y 1 mes antes de la fecha meta (solo 1 mes antes en metas de menos de 6 meses) si todavía no llegas'] },
   { v: '2.18.0', f: '28 dic 2026', c: ['Nuevo módulo «Ahorros y proyectos» (pestaña Ahorros): sobres amarillos con meta y fecha meta, por ejemplo XV años de Sofi, pasaporte, visa o moto', 'Apartar a tu elección, cuando quieras o desde un ingreso: el billete entra al sobre y el nivel sube', 'Colores: amarillo en curso, naranja si vas atrasado y verde lima con festejo al cumplir la meta; te sugiere cuánto apartar por quincena', 'Sacar dinero para pagar un gasto del mes (queda ligado y no se cuenta doble), regresarlo a tu dinero o usarlo fuera; pasar dinero entre sobres e intereses como ajuste', 'Lo apartado se descuenta de tu dinero disponible sin contarse como gasto; Inicio y el PDF del mes lo muestran aparte', 'Al usar o vaciar un sobre se cierra y pasa a «Cumplidos»'] },
   { v: '2.17.1', f: '28 dic 2026', c: ['Comprobante de compra: los tickets ya no van pegados dentro de la imagen; se mandan aparte en su tamaño original y la imagen indica cuántos van adjuntos, así se lee bien en WhatsApp'] },
   { v: '2.17.0', f: '28 dic 2026', c: ['Planes → Comprobante de compra: elige compras de una tarjeta y comparte una imagen con fecha, descripción, monto registrado, meses y mensualidad', 'Las fotos de los tickets adjuntos van en la imagen, bien visibles, y se comparten también los archivos originales', 'Sello «COMPRA REGISTRADA» con la fecha y total registrado'] },
@@ -2153,7 +2261,7 @@ async function rpcRaw(fn, args, extra){
    El cambio se aplica al instante en el teléfono con las mismas reglas del servidor (réplica),
    y se manda a Google por detrás, en orden. La cola se guarda en el teléfono: si no hay señal
    o se cierra la app, se envía después. Si Google rechaza algo, se restaura lo que hay en Google. */
-const LOCALES = new Set(['guardarSobre', 'borrarSobre', 'cerrarSobre', 'movSobre', 'traspasoSobre', 'borrarMovSobre', 'pasarSaldo', 'restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
+const LOCALES = new Set(['guardarSobre', 'renovarSobre', 'guardarNotaStd', 'borrarNotaStd', 'borrarSobre', 'cerrarSobre', 'movSobre', 'traspasoSobre', 'borrarMovSobre', 'pasarSaldo', 'restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
 const COLA = { l: (() => { try { return JSON.parse(localStorage.getItem('gj_cola') || '[]'); } catch(e) { return []; } })(), enviando: false, t: null, fallas: 0, soloMemoria: false };
 function guardarCola(){ try { localStorage.setItem('gj_cola', JSON.stringify(COLA.l)); COLA.soloMemoria = false; } catch(e) { if (!COLA.soloMemoria) toast('Hay comprobantes grandes en espera: no cierres la app hasta que se envíen.', true); COLA.soloMemoria = true; } }
 const replicaLista = () => window.MODO === 'pwa' && typeof replicaEjecutar === 'function' && S && S.yo && Array.isArray(S.movimientos);
@@ -2475,7 +2583,7 @@ function vAhorros(){
   const card = s => { const i = infoSobre(s), cl = i.ok ? 'ok' : i.atr ? 'at' : '', p = Math.min(100, Math.round(i.pct * 100));
     return `<button class="sobre ${cl}" data-act="verSobre" data-id="${s.id}" data-s="${s.id}"><span class="lvl" style="--p:${p}%"></span><span class="flap"></span><span class="bill"></span><span class="conf"></span>
       <span class="pc">${i.ok ? '✓ meta' : p + '%'}</span>
-      <span class="ct"><b>${esc(s.nombre)}</b><span class="num">${fmt(i.saldo, true)}</span><small>${i.ok ? '¡Meta cumplida!' : 'de ' + fmt(i.meta, true) + (s.fechaMeta ? ' · ' + (i.atr ? 'atrasado' : fCortaMeta(s.fechaMeta)) : '')}</small></span></button>`; };
+      <span class="ct"><b>${esRep(s) ? '<i class="rpic" title="Se repite">🔁</i>' : ''}${esc(s.nombre)}</b><span class="num">${fmt(i.saldo, true)}</span><small>${i.ok ? '¡Meta cumplida!' : 'de ' + fmt(i.meta, true) + (s.fechaMeta ? ' · ' + (i.atr ? 'atrasado' : fCortaMeta(s.fechaMeta)) : '')}</small>${listoCiclo(s, i) ? `<small class="ahav">🔁 Abrir el siguiente</small>` : avisoSobre(s, i) ? `<small class="ahav">${avisoSobre(s, i)}</small>` : ''}</span></button>`; };
   return `<div class="ahz">
     <div class="ahhd"><div><h2>Ahorros y proyectos</h2><p>Tu dinero apartado por metas. Toca un sobre para abrirlo.</p></div>${puedeEditar() ? '<button class="ahnew" data-act="nuevoSobre">＋ Nuevo</button>' : ''}</div>
     <div class="ahres"><div><span>Guardado en sobres</span><b class="num">${fmt(tot, true)}</b></div><div><span>${A.neto < 0 ? 'Usado de ahorros' : 'Apartado'} en ${etq(mes)}</span><b class="num">${fmt(Math.abs(A.neto), true)}</b></div>
@@ -2486,6 +2594,8 @@ function vAhorros(){
     ${cer.length ? `<details class="ahcer"><summary>Cumplidos y cerrados · ${cer.length}</summary>${cer.map(s => `<button class="row" data-act="verSobre" data-id="${s.id}"><span class="con">✓ ${esc(s.nombre)}<span class="meta">meta ${fmt(s.meta, true)} · cerrado ${s.cerrado ? fLarga(s.cerrado.slice(0, 10)) : ''}</span></span><span class="mon num">${fmt(saldoS(s.id), true)}</span></button>`).join('')}</details>` : ''}
   </div>`;
 }
+const esRep = s => s && (s.repetir === 'anual' || s.repetir === 'manual');
+const listoCiclo = (s, i) => esRep(s) && s.estado !== 'cerrado' && !hijoSobre(s.id) && (i.ok || (i.fm && new Date(i.fm + 'T23:59') < new Date()));
 const fCortaMeta = f => { const [y, m] = f.split('-').map(Number); return MC[m - 1].toLowerCase() + ' ' + y; };
 /* Animaciones: billete que entra y confeti al cumplir */
 function animarSobres(){
@@ -2502,10 +2612,50 @@ function sheetSobre(s){
     <div class="f"><label>Nombre</label><input id="sbN" value="${esc(s.nombre)}" placeholder="XV años de Sofi, pasaporte, moto…" maxlength="80"></div>
     <div class="row2"><div class="f"><label>Meta</label><input id="sbM" type="number" inputmode="decimal" step="0.01" value="${esc(s.meta)}" placeholder="0.00"></div>
       <div class="f"><label>Fecha meta (opcional)</label><input id="sbF" type="date" value="${esc(s.fechaMeta && s.fechaMeta.length === 7 ? s.fechaMeta + '-28' : s.fechaMeta)}"></div></div>
-    <div class="f"><label>¿Dónde está el dinero? (opcional)</label><input id="sbU" value="${esc(s.ubicacion)}" placeholder="Efectivo, cuenta de ahorro, inversión…" maxlength="80"></div>
-    <div class="f"><label>Notas (opcional)</label><textarea id="sbT" rows="2" maxlength="300">${esc(s.notas)}</textarea></div>
+    <div class="f"><label>¿Se repite?</label><div class="seg" id="sbRep">${[['no', 'No'], ['anual', 'Cada año'], ['manual', 'Otra fecha']].map(([k, t]) => `<button type="button" data-act="sbRep" data-k="${k}" class="${(s.repetir || 'no') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div id="sbRepW" class="sbrep"><div class="row2"><div class="f"><label id="sbSFl">Fecha del siguiente</label><input id="sbSF" type="date" value="${esc(s.sigFecha || '')}"></div>
+        <div class="f"><label>Meta del siguiente</label><input id="sbSM" type="number" inputmode="decimal" step="0.01" value="${esc(s.sigMeta || '')}" placeholder="Igual a la meta"></div></div>
+        <div class="hint"><span id="sbRepTx"></span></div></div></div>
+    <div class="f"><label>¿Dónde está el dinero? (opcional)</label><input id="sbU" value="${esc(s.ubicacion)}" placeholder="Efectivo, cuenta de ahorro, inversión…" maxlength="120"></div>
+    <div class="f"><label>Notas (opcional)</label><textarea id="sbT" rows="2" maxlength="500">${esc(s.notas)}</textarea></div>
     <div class="acts">${nuevo ? '' : `<button class="btn ghost" data-act="borrarSobre" data-id="${s.id}">Eliminar</button>`}<button class="btn ah" data-act="submit">${nuevo ? 'Crear ahorro' : 'Guardar'}</button></div></div>`,
-    async () => { if (await call('guardarSobre', { id: nuevo ? undefined : s.id, nombre: val('sbN'), meta: val('sbM'), fechaMeta: val('sbF'), ubicacion: val('sbU'), notas: val('sbT') })) { closeSheet(); toast(nuevo ? 'Ahorro creado' : 'Ahorro guardado'); } });
+    async () => { const rp = (document.querySelector('#sbRep button.on') || {}).dataset || {};
+      if (await call('guardarSobre', { id: nuevo ? undefined : s.id, nombre: val('sbN'), meta: val('sbM'), fechaMeta: val('sbF'), ubicacion: val('sbU'), notas: val('sbT'), repetir: rp.k || 'no', sigFecha: val('sbSF'), sigMeta: val('sbSM') })) { closeSheet(); toast(nuevo ? 'Ahorro creado' : 'Ahorro guardado'); } });
+  const sf = $('#sbSF'); sf.dataset.manual = s.sigFecha && s.fechaMeta && s.sigFecha !== sigAnual_(s.fechaMeta) ? '1' : '';
+  sf.addEventListener('input', () => { sf.dataset.manual = '1'; repSobreUI(); }); $('#sbF').addEventListener('input', repSobreUI); $('#sbM').addEventListener('input', repSobreUI);
+  repSobreUI();
+}
+function repSobreUI(){
+  const k = ((document.querySelector('#sbRep button.on') || {}).dataset || {}).k || 'no', w = $('#sbRepW'), sf = $('#sbSF'), fm = val('sbF'); if (!w) return;
+  w.style.display = k === 'no' ? 'none' : '';
+  if (k === 'anual' && fm && !sf.dataset.manual) sf.value = sigAnual_(fm);
+  $('#sbSFl').textContent = k === 'anual' ? 'Fecha del siguiente (sugerida)' : 'Fecha del siguiente';
+  const m = val('sbSM') || val('sbM'), f = sf.value;
+  $('#sbRepTx').textContent = k === 'no' ? '' : f ? '🔁 Al cerrarlo te propongo abrir el de ' + f.slice(0, 4) + (m ? ' con meta de ' + fmt(n(m), true) : '') + '. Si sobra dinero, pasa solo al nuevo.' : (k === 'anual' ? 'Pon la fecha meta y te sugiero la del año siguiente.' : 'Escribe la fecha del siguiente ciclo.');
+}
+/* Siguiente ciclo de un ahorro que se repite */
+const usadoSobre = id => r2(sum((S.sobreMovs || []).filter(m => m.sobreId === id && m.tipo === 'retiro'), m => n(m.monto)));
+const hijoSobre = id => (S.sobres || []).find(x => x.cicloDe === id);
+function sheetRenovar(s){
+  if (!s) return; if (hijoSobre(s.id)) return toast('Ya abriste el siguiente ciclo', true);
+  const fm0 = s.sigFecha || (s.fechaMeta ? sigAnual_(s.fechaMeta.length === 7 ? s.fechaMeta + '-28' : s.fechaMeta) : ''), meta0 = n(s.sigMeta) || n(s.meta), sal = saldoS(s.id), us = usadoSobre(s.id);
+  openSheet(`<div class="ahsheet"><h2>🔁 Siguiente ciclo de «${esc(s.nombre)}»</h2>
+    <p class="lead">Este ahorro se repite. Lo cierro, pasa a «Cumplidos» con su historial, y abro el nuevo.</p>
+    <div class="rnres"><div><span>Usaste este ciclo</span><b class="num">${fmt(us, true)}</b></div><div><span>Sobrante que pasa al nuevo</span><b class="num">${fmt(Math.max(0, sal), true)}</b></div></div>
+    <div class="f"><label>Nombre del nuevo</label><input id="rnN" maxlength="80" value="${esc(nombreCiclo_(s.nombre, fm0 || hoyISO()))}"></div>
+    <div class="row2"><div class="f"><label>Fecha meta</label><input id="rnF" type="date" value="${esc(fm0)}"></div><div class="f"><label>Meta</label><input id="rnM" type="number" inputmode="decimal" step="0.01" value="${meta0 || ''}"></div></div>
+    ${us > 0 && us > meta0 ? `<div class="hint"><span>⚠ El ciclo pasado usaste ${fmt(us, true)}, más que la meta. Quizá convenga subirla.</span></div>` : ''}
+    <div class="acts"><button class="btn ghost" data-act="cerrarSolo" data-id="${s.id}">Solo cerrar</button><button class="btn ah" data-act="submit" id="rnOk">Abrir el de ${(fm0 || hoyISO()).slice(0, 4)}</button></div></div>`,
+    async () => { if (await call('renovarSobre', { id: s.id, nombre: val('rnN'), fechaMeta: val('rnF'), meta: val('rnM') })) { closeSheet(); UI.view = 'ahorros'; render(); scrollTo(0, 0); toast('Listo: ' + val('rnN') + (sal > 0.005 ? ' · pasó ' + fmt(sal, true) : '')); } });
+  const nom = $('#rnN'), f = $('#rnF'); let tocado = false; nom.addEventListener('input', () => { tocado = true; });
+  f.addEventListener('input', () => { const y = (f.value || '').slice(0, 4); if (!y) return; $('#rnOk').textContent = 'Abrir el de ' + y; if (!tocado) nom.value = nombreCiclo_(s.nombre, f.value); });
+}
+/* Aviso dentro de la app: 3 meses y 1 mes antes (o solo 1 mes en metas cortas) */
+function avisoSobre(s, i){
+  if (i.ok || !i.fm || s.estado === 'cerrado') return '';
+  const fin = new Date(i.fm + 'T12:00'), ini = new Date((s.creado || hoyISO()).slice(0, 10) + 'T12:00'), hoy = new Date(), dias = Math.ceil((fin - hoy) / 864e5), plazo = (fin - ini) / 864e5;
+  const ventana = plazo >= 180 ? 92 : 31; if (dias < 0 || dias > ventana) return '';
+  return dias <= 31 ? '⏰ falta ' + (dias <= 1 ? '1 día' : dias + ' días') : '⏰ faltan ' + Math.round(dias / 30) + ' meses';
 }
 const TIPOMV = { aporte: ['Apartado', '+', 'in'], retiro: ['Retiro', '−', 'out'], ajuste: ['Ajuste', '±', 'aj'], traspaso_ent: ['Recibido', '+', 'in'], traspaso_sal: ['Enviado', '−', 'out'] };
 function verSobre(id){
@@ -2517,7 +2667,12 @@ function verSobre(id){
     <div class="ahbig"><b class="num">${fmt(i.saldo, true)}</b><span>de ${fmt(i.meta, true)}</span></div>
     <div class="ahbar"><i style="width:${Math.min(100, i.pct * 100)}%"></i></div>
     <p class="ahsug">${i.ok ? (cerrado ? '' : 'Ya llegaste. Puedes seguir juntando; cuando lo uses o lo vacíes, ciérralo y pasa a «Cumplidos».') : 'Te faltan ' + fmt(i.falta, true) + (i.sug ? ' · ' + i.sug : '')}</p>
-    ${s.notas ? `<p class="mut" style="font-size:12.5px">${esc(s.notas)}</p>` : ''}
+    ${s.notas ? `<p class="mut" style="font-size:12.5px;white-space:pre-wrap">${esc(s.notas)}</p>` : ''}
+    ${(() => { const ant = s.cicloDe && (S.sobres || []).find(x => x.id === s.cicloDe), hj = hijoSobre(s.id), av = avisoSobre(s, i);
+      return (av ? `<div class="ahrep av">${av} para la fecha meta · te faltan ${fmt(i.falta, true)}</div>` : '')
+        + (esRep(s) ? `<div class="ahrep">🔁 Se repite · siguiente ${s.sigFecha ? 'el ' + fLarga(s.sigFecha) : 'en la fecha que elijas'}${n(s.sigMeta) ? ' · meta ' + fmt(n(s.sigMeta), true) : ''}${ed && !cerrado && !hj ? `<button class="link" data-act="renovarSobre" data-id="${s.id}">${listoCiclo(s, i) ? '<b>Abrir el siguiente ciclo</b>' : 'Abrir el siguiente ya'}</button>` : ''}</div>` : '')
+        + (ant ? `<div class="ahrep prev">Ciclo anterior «${esc(ant.nombre)}»: el año pasado usaste <b>${fmt(usadoSobre(ant.id), true)}</b> de una meta de ${fmt(ant.meta, true)}.</div>` : '')
+        + (hj ? `<div class="ahrep prev">Siguiente ciclo: «${esc(hj.nombre)}» <button class="link" data-act="verSobre" data-id="${hj.id}">Ver</button></div>` : ''); })()}
     ${ed && !cerrado ? `<div class="ahacts"><button class="btn ah" data-act="movSobre" data-t="aporte" data-id="${s.id}">＋ Apartar</button><button class="btn ghost" data-act="movSobre" data-t="retiro" data-id="${s.id}" ${i.saldo <= 0 ? 'disabled' : ''}>Sacar dinero</button></div>
       <div class="ahacts sm"><button class="link" data-act="traspasoSobre" data-id="${s.id}">⇄ Pasar a otro ahorro</button><button class="link" data-act="movSobre" data-t="ajuste" data-id="${s.id}">± Ajuste o intereses</button><button class="link" data-act="editSobre" data-id="${s.id}">✎ Editar</button></div>` : ''}
     <div class="sec" style="margin-top:14px">Movimientos</div>
@@ -2534,7 +2689,7 @@ function sheetMovSobre(id, tipo, montoSug, notaSug){
     <div class="row2"><div class="f"><label>Monto</label><input id="smM" type="number" inputmode="decimal" step="0.01" value="${montoSug || ''}" placeholder="0.00"></div><div class="f"><label>Fecha</label><input id="smF" type="date" value="${hoyISO()}"></div></div>
     ${tipo === 'retiro' ? `<div class="f"><label>¿Para qué se usó?</label><select id="smD"><option value="gasto">Para pagar un gasto registrado en el mes</option><option value="disponible">Regresa a mi dinero del mes</option><option value="fuera">Se usó fuera de la app (no está registrado)</option></select></div>
       <div class="f" id="smGw"><label>Gasto que se pagó</label><select id="smG">${gastos.length ? gastos.map(m => `<option value="${m.id}">${esc(m.concepto)} · ${etq(m.mes)} · resta ${fmt(saldo(m), true)}</option>`).join('') : '<option value="">No hay gastos pendientes en meses abiertos</option>'}</select><div class="hint"><span>El gasto recibe un abono «Pagado con ahorro» y no se cuenta dos veces.</span></div></div>` : ''}
-    <div class="f"><label>Nota (opcional)</label><input id="smT" value="${esc(notaSug || '')}" placeholder="${tipo === 'aporte' ? 'Quincena, me sobró del mes…' : ''}" maxlength="200"></div>
+    <div class="f"><label>Nota (opcional)</label><input id="smT" value="${esc(notaSug || '')}" placeholder="${tipo === 'aporte' ? 'Quincena, me sobró del mes…' : ''}" maxlength="500"></div>
     <div class="acts"><button class="btn ghost" data-act="verSobre" data-id="${s.id}">Volver</button><button class="btn ah" data-act="submit">${tipo === 'aporte' ? 'Apartar' : tipo === 'retiro' ? 'Sacar' : 'Guardar ajuste'}</button></div></div>`,
     async () => {
       const antes = infoSobre(s), d = { sobreId: s.id, tipo, monto: val('smM'), fecha: val('smF'), nota: val('smT') };
@@ -2747,6 +2902,7 @@ function vAjustes(){
     <span class="pill ${yo.rol === 'Administrador' ? 'c-bad' : 'c-gray'}">${yo.rol}</span>
   </div>
   <div class="acts" style="margin-top:8px"><button class="btn ghost" data-act="vincular">Vincular otro dispositivo</button><button class="btn ghost" data-act="logout">Cerrar sesión</button></div>
+  ${notasStdHTML()}
   ${papeleraHTML()}
 
   <div class="sec">Notificaciones</div>
@@ -2822,7 +2978,67 @@ let sheetSubmit = null;
 function openSheet(html, onSubmit){
   $('#sheet').innerHTML = '<div class="grab"></div>' + html; sheetSubmit = onSubmit;
   $('#ov').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').scrollTop = 0;
+  mejorarNotas($('#sheet'));
 }
+/* ============================================================
+   v2.19 · Notas: sugerencias, notas estándar y 500 caracteres
+   ============================================================ */
+const CAMPOS_NOTA = { aNota: ['abono', 500], mNotas: ['mes', 500], sbT: ['ahorro', 500], smT: ['ahorromov', 500], plNotas: ['planes', 500], cNotas: ['concepto', 500], sbU: ['ubicacion', 120] };
+const normN = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const NOTA_AUTO = /^(Registrado antes del historial|A «|De «|Sobrante|Incluye \$|Pagado con ahorro «[^»]*»$|Tomado de [^·]*$)/;
+function fuentesNota(){
+  if (UI.notasCache && UI.notasCache.s === S) return UI.notasCache.m;
+  const m = new Map();
+  const add = (t, tp, f) => { t = String(t || '').replace(/^(Pagado con ahorro «[^»]*»|Tomado de [^·]*?) · /, '').trim(); if (t.length < 2 || NOTA_AUTO.test(t)) return;
+    const k = normN(t), o = m.get(k) || { t, n: 0, f: '', tp: {} }; o.n++; o.tp[tp] = (o.tp[tp] || 0) + 1; if (String(f || '') >= o.f) { o.f = String(f || ''); o.t = t; } m.set(k, o); };
+  (S.abonos || []).forEach(a => add(a.nota, 'abono', a.creado || a.fecha));
+  (S.movimientos || []).forEach(x => add(x.notas, 'mes', x.actualizado || x.mes));
+  (S.sobres || []).forEach(x => { add(x.notas, 'ahorro', x.creado); });
+  (S.sobreMovs || []).forEach(x => add(x.nota, 'ahorromov', x.creado || x.fecha));
+  (S.planes || []).forEach(x => add(x.notas, 'planes', x.creado));
+  (S.conceptos || []).forEach(x => add(x.notas, 'concepto', ''));
+  const u = new Map(); (S.sobres || []).forEach(x => { const t = String(x.ubicacion || '').trim(); if (!t) return; const k = normN(t), o = u.get(k) || { t, n: 0, f: '', tp: { ubicacion: 0 } }; o.n++; o.tp.ubicacion++; if ((x.creado || '') >= o.f) { o.f = x.creado || ''; o.t = t; } u.set(k, o); });
+  ['Efectivo', 'Caja fuerte', 'Cuenta de ahorro', 'Inversión'].forEach(t => { const k = normN(t); if (!u.has(k)) u.set(k, { t, n: 0, f: '', tp: { ubicacion: 0 } }); });
+  UI.notasCache = { s: S, m: { notas: [...m.values()], ubic: [...u.values()] } };
+  return UI.notasCache.m;
+}
+const esStd = t => (S.notasStd || []).find(x => normN(x.texto) === normN(t));
+function sugerenciasNota(id, q){
+  const [tp] = CAMPOS_NOTA[id], ub = tp === 'ubicacion', F = fuentesNota(), qq = normN(q), pal = qq ? qq.split(' ') : [];
+  const casa = t => pal.every(w => normN(t).includes(w)) && normN(t) !== qq;
+  const std = (S.notasStd || []).filter(x => (ub ? x.campo === 'ubicacion' : x.campo !== 'ubicacion') && casa(x.texto)).map(x => ({ t: x.texto, std: true }));
+  const vistos = new Set(std.map(x => normN(x.t)));
+  const otras = (ub ? F.ubic : F.notas).filter(o => !vistos.has(normN(o.t)) && casa(o.t))
+    .sort((a, b) => ((b.tp[tp] ? 1 : 0) - (a.tp[tp] ? 1 : 0)) || (b.n - a.n) || b.f.localeCompare(a.f)).map(o => ({ t: o.t }));
+  return qq ? std.concat(otras).slice(0, 6) : std.slice(0, 4).concat(otras.slice(0, std.length >= 4 ? 2 : 6 - std.length));
+}
+function mejorarNotas(raiz){
+  Object.keys(CAMPOS_NOTA).forEach(id => {
+    let el = raiz.querySelector('#' + id); if (!el || el.dataset.nota) return;
+    const [tp, max] = CAMPOS_NOTA[id];
+    if (el.tagName === 'INPUT' && tp !== 'ubicacion') { const ta = document.createElement('textarea'); ta.id = id; ta.className = el.className; ta.placeholder = el.placeholder; ta.value = el.value; ta.disabled = el.disabled; ta.rows = 1; el.replaceWith(ta); el = ta; }
+    el.dataset.nota = tp; el.maxLength = max; if (el.tagName === 'TEXTAREA') el.classList.add('ntx');
+    const caja = document.createElement('div'); caja.className = 'nbox'; caja.dataset.f = id;
+    caja.innerHTML = `<div class="nsug"></div><div class="nfoot"><button type="button" class="nstar" data-act="notaStd" data-f="${id}"></button><span class="ncnt"></span></div>`;
+    el.after(caja);
+    const crecer = () => { if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.min(220, el.scrollHeight + 2) + 'px'; } };
+    const pintar = () => {
+      const v = el.value, st = esStd(v), b = caja.querySelector('.nstar');
+      caja.querySelector('.ncnt').textContent = v.length + ' / ' + max; caja.querySelector('.ncnt').classList.toggle('lim', v.length >= max - 20);
+      b.textContent = st ? '★ Nota estándar' : '☆ Guardar como estándar'; b.classList.toggle('on', !!st); b.style.visibility = v.trim().length >= 2 && !el.disabled && puedeEditar() ? '' : 'hidden';
+      const l = caja.classList.contains('foco') ? sugerenciasNota(id, v) : []; caja._s = l;
+      caja.querySelector('.nsug').innerHTML = l.map((x, i) => `<button type="button" class="nchip ${x.std ? 'std' : ''}" data-act="notaSug" data-f="${id}" data-i="${i}">${x.std ? '★ ' : ''}${esc(x.t.length > 70 ? x.t.slice(0, 68) + '…' : x.t)}</button>`).join('');
+    };
+    caja._pintar = pintar;
+    el.addEventListener('input', () => { crecer(); pintar(); });
+    el.addEventListener('focus', () => { if (el.disabled) return; caja.classList.add('foco'); pintar(); });
+    el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== el) { caja.classList.remove('foco'); pintar(); } }, 180));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.tagName === 'TEXTAREA' && el.rows === 1 && id === 'aNota') e.preventDefault(); });
+    caja.addEventListener('pointerdown', e => { if (e.target.closest('.nchip')) e.preventDefault(); });
+    crecer(); pintar(); requestAnimationFrame(crecer);
+  });
+}
+function cajaNota(id){ return document.querySelector(`.nbox[data-f="${id}"]`); }
 /* v2.13 · Deshacer borrados: foto de las tablas antes, diferencia después */
 const UNDO_T = { Movimientos:'movimientos', Abonos:'abonos', Planes:'planes', Conceptos:'conceptos', Categorias:'categorias', Presupuestos:'presupuestos', Reasignaciones:'reasignaciones' };
 const UNDO_K = { Categorias:['nombre','tipo'], Presupuestos:['categoria','tipo'] };
@@ -2856,6 +3072,13 @@ async function restaurarPap(id){
   const l = papelera(), it = l.find(x => x.id === id); if (!it) { toast('Ya no está en eliminados recientes', true); return; }
   $('#undo').classList.remove('on');
   if (await call('restaurar', it.c, it.etiqueta)) { guardarPapelera(l.filter(x => x.id !== id)); toast('Restaurado: ' + it.etiqueta); render(); }
+}
+function notasStdHTML(){
+  const l = (S.notasStd || []).slice().sort((a, b) => a.texto.localeCompare(b.texto, 'es')), ed = puedeEditar();
+  return `<div class="sec">Notas estándar <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">salen primero al escribir una nota</span></div>
+  <div class="card papel">${l.length ? l.map(x => `<div class="pp"><span style="font-size:13.5px">★ ${esc(x.texto)}${x.campo === 'ubicacion' ? ' <i class="tagl">dónde está el dinero</i>' : ''}</span>${ed ? `<button class="btn sm ghost" data-act="stdBorrar" data-id="${x.id}">Quitar</button>` : ''}</div>`).join('')
+    : '<div class="pp"><span class="mut" style="font-size:12.5px">Aún no tienes notas estándar. Al escribir una nota, toca «☆ Guardar como estándar», o agrégala aquí.</span></div>'}
+  ${ed ? `<div class="pp stdadd"><input id="stdTxt" maxlength="500" placeholder="Nueva nota estándar, por ejemplo «Directo a caja fuerte»"><select id="stdCampo"><option value="">Notas</option><option value="ubicacion">Dónde está el dinero</option></select><button class="btn sm dark" data-act="stdNueva">Agregar</button></div>` : ''}</div>`;
 }
 function papeleraHTML(){
   const l = papelera();
@@ -3092,7 +3315,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { guardarSobre:'Guardando ahorro', borrarSobre:'Eliminando ahorro', cerrarSobre:'Actualizando ahorro', movSobre:'Moviendo dinero del ahorro', traspasoSobre:'Pasando dinero entre ahorros', borrarMovSobre:'Eliminando movimiento', enviarPDF:'Enviando PDF a tu correo', pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { guardarSobre:'Guardando ahorro', renovarSobre:'Abriendo el siguiente ciclo', guardarNotaStd:'Guardando nota estándar', borrarNotaStd:'Quitando nota estándar', borrarSobre:'Eliminando ahorro', cerrarSobre:'Actualizando ahorro', movSobre:'Moviendo dinero del ahorro', traspasoSobre:'Pasando dinero entre ahorros', borrarMovSobre:'Eliminando movimiento', enviarPDF:'Enviando PDF a tu correo', pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -3797,6 +4020,15 @@ Object.assign(ACT, {
   planTipo: d => sheetPlan(null, d.t),
   editPlan: d => sheetPlan(S.planes.find(p => p.id === d.id)),
   deshacer: d => restaurarPap(d.id),
+  notaSug: d => { const c = cajaNota(d.f), el = document.getElementById(d.f), x = c && c._s && c._s[+d.i]; if (!x || !el) return;
+    el.value = x.t.slice(0, el.maxLength > 0 ? el.maxLength : 500); el.dispatchEvent(new Event('input')); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} },
+  notaStd: async d => { const el = document.getElementById(d.f), c = cajaNota(d.f); if (!el) return; const t = el.value.trim(), st = esStd(t); if (t.length < 2) return;
+    const ok = st ? await call('borrarNotaStd', st.id) : await call('guardarNotaStd', { texto: t, campo: CAMPOS_NOTA[d.f][0] === 'ubicacion' ? 'ubicacion' : '' });
+    if (ok) { toast(st ? 'Ya no es nota estándar' : '★ Guardada como nota estándar'); if (c) c._pintar(); } },
+  stdBorrar: async (d, el) => { if (!seguro(el, '¿Quitar?')) return; if (await call('borrarNotaStd', d.id)) { toast('Nota estándar quitada'); render(); } },
+  stdNueva: async () => { const t = val('stdTxt'); if (t.length < 2) return toast('Escribe la nota', true); if (await call('guardarNotaStd', { texto: t, campo: val('stdCampo') })) { toast('★ Nota estándar guardada'); render(); } },
+  sbRep: (d, el) => { document.querySelectorAll('#sbRep button').forEach(b => b.classList.toggle('on', b === el)); repSobreUI(); },
+  renovarSobre: d => sheetRenovar((S.sobres || []).find(x => x.id === d.id)),
   nuevoSobre: () => sheetSobre(null),
   editSobre: d => sheetSobre((S.sobres || []).find(x => x.id === d.id)),
   verSobre: d => verSobre(d.id),
@@ -3804,7 +4036,9 @@ Object.assign(ACT, {
   traspasoSobre: d => sheetTraspaso(d.id),
   apartarDe: d => sheetApartarDe(d.id),
   borrarSobre: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await call('borrarSobre', d.id)) { closeSheet(); toast('Ahorro eliminado'); } },
-  cerrarSobre: async (d, el) => { if (d.c && !seguro(el, 'Toca otra vez para cerrar')) return; if (await call('cerrarSobre', d.id, !!d.c)) { closeSheet(); toast(d.c ? 'Pasó a cumplidos' : 'Ahorro reabierto'); } },
+  cerrarSolo: async (d, el) => { if (!seguro(el, 'Toca otra vez para solo cerrar')) return; if (await call('cerrarSobre', d.id, true)) { closeSheet(); toast('Pasó a cumplidos'); } },
+  cerrarSobre: async (d, el) => { const so = (S.sobres || []).find(x => x.id === d.id); if (d.c && esRep(so) && !hijoSobre(so.id)) return sheetRenovar(so);
+    if (d.c && !seguro(el, 'Toca otra vez para cerrar')) return; if (await call('cerrarSobre', d.id, !!d.c)) { closeSheet(); toast(d.c ? 'Pasó a cumplidos' : 'Ahorro reabierto'); } },
   borrarMovSobre: async (d, el) => { if (!seguro(el, '¿?')) return; const id = UI.sobreAbierto; if (await call('borrarMovSobre', d.id)) { verSobre(id); toast('Movimiento eliminado'); } },
   pasarSaldo: async (d, el) => { const m = S.movimientos.find(x => x.id === d.id), sig = sumarMes(m.mes, 1), ya = S.meses.some(x => x.mes === sig);
     if (!seguro(el, 'Toca otra vez para pasar el saldo')) return;
