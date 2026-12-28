@@ -1,4 +1,4 @@
-<!-- Gastos Juances v2.17.1 -->
+<!-- Gastos Juances v2.18.0 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -546,6 +546,62 @@ svg.cmp .cp.neg rect{fill:#FCEBEB}svg.cmp .cp.neg text{fill:#791F1F}svg.cmp .cp.
 .pbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pbtns .btn{flex:1 1 180px}
 .tjdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .tkl{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.tkl img{height:84px;border-radius:8px;border:1px solid var(--line);flex:none}.tkl span{flex:none;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px}
+
+/* ===== v2.18 · Ahorros y proyectos: identidad amarilla ===== */
+:root{--ah:#FFC107;--ahd:#E8B800;--ahk:#3A2A00;--ahs:#FFF8E1;--ahm:#8A6D1E;--ahok:#9BEA2C;--ahokd:#5FB000;--ahat:#FF9A3C;--ahatd:#E0700C}
+@media (prefers-color-scheme:dark){:root{--ahs:#2A2410;--ahm:#D9BE6A}}
+.tabbar button.tab-ah.on{color:#C99700}
+.fab.ah{background:var(--ah);color:var(--ahk)}
+.ahz{background:var(--ahs);margin:-4px -4px 0;padding:14px;border-radius:18px}
+.ahhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ahhd h2{font-size:22px;margin:0;color:var(--ink)}.ahhd p{margin:2px 0 0;font-size:12.5px;color:var(--ahm)}
+.ahnew{background:var(--ah);color:var(--ahk);font-weight:700;border-radius:12px;padding:9px 14px;font-size:13.5px;flex:none}
+.ahres{background:var(--ah);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:14px;color:var(--ahk)}
+.ahres span{display:block;font-size:11px;font-weight:600;opacity:.75}.ahres b{font-size:18px;font-weight:700}.ahres b.neg{color:#9B1C1C}
+.sobres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sobre{position:relative;display:block;height:164px;border-radius:14px;overflow:hidden;background:#FFE58A;border:2px solid var(--ahd);text-align:left;color:var(--ahk);perspective:400px}
+.sobre .lvl{position:absolute;left:0;right:0;bottom:0;height:var(--p);background:var(--ah);transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.sobre .flap{position:absolute;top:0;left:0;right:0;height:58px;background:#FFD54A;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .45s;z-index:2}
+.sobre:active .flap,.sobre:hover .flap{transform:rotateX(55deg)}
+.sobre .pc{position:absolute;top:8px;right:8px;z-index:4;font-size:11px;font-weight:700;background:#fff;border-radius:10px;padding:1px 7px;color:#6B5200}
+.sobre .ct{position:absolute;left:10px;right:10px;bottom:10px;z-index:3}
+.sobre .ct b{display:block;font-size:13.5px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sobre .ct .num{font-size:19px;font-weight:700}.sobre .ct small{display:block;font-size:11px;color:#6B5200;font-weight:600}
+.sobre.at{background:#FFD3A8;border-color:var(--ahatd)}.sobre.at .lvl{background:var(--ahat)}.sobre.at .flap{background:#FFB870}
+.sobre.ok{background:#E2FFAE;border-color:var(--ahokd)}.sobre.ok .lvl{background:var(--ahok)}.sobre.ok .flap{background:#C6F76A}.sobre.ok .pc{color:#2F5A00}
+.sobre .bill{position:absolute;left:50%;top:-34px;width:48px;height:24px;margin-left:-24px;background:#7CC36E;border:2px solid #4F8F43;border-radius:4px;z-index:5;opacity:0}
+.sobre.entra .bill{animation:ahBill .9s ease-in forwards}.sobre.entra .flap{animation:ahFlap .9s ease-in-out}
+@keyframes ahBill{0%{top:-34px;opacity:1}65%{top:64px;opacity:1}100%{top:84px;opacity:0}}
+@keyframes ahFlap{0%,100%{transform:rotateX(0)}30%,60%{transform:rotateX(70deg)}}
+.sobre .conf{position:absolute;inset:0;z-index:6;pointer-events:none}
+.sobre .conf i{position:absolute;width:6px;height:9px;top:40%;left:50%;opacity:0}
+.sobre.fiesta .conf i{animation:ahCf 1.3s ease-out forwards}
+@keyframes ahCf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(420deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sobre .lvl{transition:none}.sobre.entra .bill,.sobre.entra .flap,.sobre.fiesta .conf i{animation:none}}
+.ahlg{font-size:11.5px;color:var(--ahm);margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}.ahlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ahvacio{background:var(--card);border:2px dashed var(--ahd);border-radius:16px;padding:22px 16px;text-align:center}
+.ahvacio .big svg{width:44px;height:44px;color:var(--ahd)}.ahvacio b{display:block;font-size:16px;margin:6px 0 4px}.ahvacio p{font-size:13px;color:var(--muted);margin:0 0 12px}
+.ahcer{margin-top:14px;background:var(--card);border-radius:14px;padding:4px 12px}.ahcer summary{padding:10px 0;font-weight:700;font-size:13px;color:#2F5A00;cursor:pointer}
+.ahini{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--ahs);border:2px solid var(--ah);border-radius:16px;padding:12px 14px;margin:12px 0 4px;color:var(--ink)}
+.ahini .ic{width:40px;height:40px;border-radius:12px;background:var(--ah);display:flex;align-items:center;justify-content:center;color:var(--ahk);flex:none}.ahini .ic svg{width:22px;height:22px}
+.ahini > span:nth-child(2){flex:1;min-width:0}.ahini small{display:block;font-size:11px;font-weight:700;color:var(--ahm);text-transform:uppercase;letter-spacing:.04em}
+.ahini b{display:block;font-size:19px;font-weight:700}.ahini em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}.ahini .r{text-align:right}
+.ahsheet .btn.ah,.btn.ah{background:var(--ah);color:var(--ahk);border-color:var(--ah)}
+.btn.ahbtn{background:var(--ahs);color:var(--ahk);border:1.5px solid var(--ah);display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 12px;font-weight:700}.btn.ahbtn svg{width:18px;height:18px}
+@media (prefers-color-scheme:dark){.btn.ahbtn{color:#FFD54A}}
+.ahsheet.ver .ahenv{height:54px;margin:-6px -4px 8px;border-radius:12px;background:var(--ah);position:relative;overflow:hidden;perspective:400px}
+.ahsheet.ver.at .ahenv{background:var(--ahat)}.ahsheet.ver.ok .ahenv{background:var(--ahok)}
+.ahsheet.ver .ahenv .flap{position:absolute;left:0;right:0;top:0;height:54px;background:rgba(255,255,255,.35);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:ahOpen .6s ease-out forwards}
+@keyframes ahOpen{from{transform:rotateX(0)}to{transform:rotateX(160deg)}}
+.ahbig{display:flex;align-items:baseline;gap:8px;margin:4px 0 6px}.ahbig b{font-size:30px;font-weight:700}.ahbig span{color:var(--muted);font-size:13px}
+.ahbar{height:10px;background:color-mix(in srgb,var(--ah) 22%,var(--line));border-radius:5px;overflow:hidden}.ahbar i{display:block;height:100%;background:var(--ah);border-radius:5px;transition:width .8s}
+.ahsheet.ver.at .ahbar i{background:var(--ahat)}.ahsheet.ver.ok .ahbar i{background:var(--ahok)}
+.ahsug{font-size:12.5px;color:var(--ahm);margin:6px 0 10px}
+.ahacts{display:flex;gap:8px}.ahacts .btn{flex:1}.ahacts.sm{justify-content:space-between;flex-wrap:wrap;margin-top:8px}.ahacts.sm .link{font-size:12.5px;color:var(--ahm);font-weight:700}
+.ahmv .mvr{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ahmv .mvr em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}.ahmv .in{color:#3B6D11;font-weight:700}.ahmv .out{color:#993C1D;font-weight:700}
+.ahpick{display:grid;gap:6px;margin-bottom:10px}.ahp{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.ahp:has(input:checked){border-color:var(--ah);background:var(--ahs)}.ahp b{display:block;font-size:14px}.ahp small{color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -577,7 +633,7 @@ window.MODO='pwa';
 /* ============================================================
    GASTOS JUANCES · Núcleo v2 (lógica de negocio, multiusuario)
    ============================================================ */
-var API_VERSION = '2.15.0';
+var API_VERSION = '2.18.0';
 /* Columnas nuevas SIEMPRE al final (las hojas existentes se amplían solas) */
 var TABLAS = {
   Movimientos: ['id', 'mes', 'tipo', 'concepto', 'categoria', 'dia', 'monto', 'mesAnterior', 'abonado', 'estatus', 'notas', 'origen', 'actualizado', 'usuario', 'creado', 'arrastre'],
@@ -595,9 +651,11 @@ var TABLAS = {
   Presupuestos: ['usuario', 'categoria', 'tipo', 'monto'],
   Planes: ['id', 'usuario', 'tipo', 'nombre', 'concepto', 'diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'inicio', 'previo', 'notas', 'activo', 'creado', 'modo', 'tarjetaId', 'fechaCompra', 'pagosHechos', 'primerPago', 'marcas', 'hasta', 'precios'],
   Comprobantes: ['id', 'usuario', 'movId', 'fileId', 'nombre', 'mime', 'tamano', 'fecha'],
-  Reasignaciones: ['id', 'usuario', 'mes', 'deMovId', 'aMovId', 'abonoId', 'monto', 'fecha', 'nota', 'creado']
+  Reasignaciones: ['id', 'usuario', 'mes', 'deMovId', 'aMovId', 'abonoId', 'monto', 'fecha', 'nota', 'creado'],
+  Sobres: ['id', 'usuario', 'nombre', 'meta', 'fechaMeta', 'ubicacion', 'notas', 'estado', 'creado', 'cerrado'],
+  SobreMovs: ['id', 'usuario', 'sobreId', 'fecha', 'tipo', 'monto', 'nota', 'destino', 'movId', 'abonoId', 'parId', 'creado']
 };
-var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'], Reasignaciones: ['monto'] };
+var NUMERICOS = { Movimientos: ['dia', 'monto', 'mesAnterior', 'abonado'], Conceptos: ['dia', 'montoFijo'], Abonos: ['monto'], Presupuestos: ['monto'], Planes: ['diaCorte', 'diaPago', 'limite', 'total', 'mensualidad', 'pagos', 'previo', 'pagosHechos'], Comprobantes: ['tamano'], Reasignaciones: ['monto'], Sobres: ['meta'], SobreMovs: ['monto'] };
 var MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 var ESTATUS = { Ingreso: ['', 'Pendiente', 'Parcial', 'Cobrado'], Gasto: ['', 'Pendiente', 'Parcial', 'Pagado', 'Transferir'] };
 var UCONFIG_EDITABLE = ['minutosReapertura', 'umbralJusto'];
@@ -711,6 +769,8 @@ function estado_() {
     movimientos: mios_('Movimientos'),
     abonos: mios_('Abonos'),
     reasignaciones: mios_('Reasignaciones'),
+    sobres: mios_('Sobres'),
+    sobreMovs: mios_('SobreMovs'),
     bitacora: leerCola_('Bitacora', 800).filter(function (b) { return b.usuario === USR.email; }).slice(-200).reverse(),
     presupuestos: mios_('Presupuestos'),
     planes: mios_('Planes'),
@@ -1184,7 +1244,7 @@ function prepararUsuarioNuevo_(email) {
 function rpcTabla_() {
   return {
     estado: api_estado_, version: api_version_, guardarMov: api_guardarMov_, borrarMov: api_borrarMov_,
-    pasarSaldo: api_pasarSaldo_, restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
+    guardarSobre: api_guardarSobre_, borrarSobre: api_borrarSobre_, cerrarSobre: api_cerrarSobre_, movSobre: api_movSobre_, traspasoSobre: api_traspasoSobre_, borrarMovSobre: api_borrarMovSobre_, pasarSaldo: api_pasarSaldo_, restaurar: api_restaurar_, reasignar: api_reasignar_, borrarReasignacion: api_borrarReasignacion_, agregarAbono: api_agregarAbono_, borrarAbono: api_borrarAbono_, liquidar: api_liquidar_,
     copiarAnterior: api_copiarAnterior_, cerrarMes: api_cerrarMes_, reabrirMes: api_reabrirMes_, generarMes: api_generarMes_,
     guardarConcepto: api_guardarConcepto_, borrarConcepto: api_borrarConcepto_, guardarCategoria: api_guardarCategoria_,
     borrarCategoria: api_borrarCategoria_, guardarConfig: api_guardarConfig_,
@@ -1787,6 +1847,128 @@ function api_pasarSaldo_(id) {
     return estado_();
   });
 }
+
+/* ============================================================
+   v2.18 · Ahorros y proyectos (sobres)
+   Sobre: meta y fecha meta. Movimientos:
+     aporte  — sale de tu dinero del mes y entra al sobre
+     retiro  — sale del sobre; destino: 'gasto' (paga un gasto del mes con abono ligado),
+               'disponible' (regresa a tu dinero) o 'fuera' (se usó fuera de la app)
+     ajuste  — intereses o corrección (no toca tu dinero del mes)
+     traspaso_sal / traspaso_ent — entre sobres (parId liga los dos)
+   ============================================================ */
+function saldoSobre_(id, movs) {
+  return r2_((movs || mios_('SobreMovs')).filter(function (m) { return m.sobreId === id; }).reduce(function (t, m) {
+    var v = num_(m.monto); return t + (m.tipo === 'retiro' || m.tipo === 'traspaso_sal' ? -v : v); }, 0));
+}
+function fechaOk_(f) { f = texto_(f, 10); return /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : hoyStr_(); }
+function api_guardarSobre_(d) {
+  return conLock_(function () {
+    var l = mios_('Sobres'), previo = d.id ? l.filter(function (x) { return x.id === d.id; })[0] : null;
+    var nombre = texto_(d.nombre, 80); if (!nombre) throw new Error('Ponle un nombre al ahorro o proyecto.');
+    if (l.some(function (x) { return x.nombre.toLowerCase() === nombre.toLowerCase() && x.id !== (previo && previo.id) && x.estado !== 'cerrado'; })) throw new Error('Ya tienes un ahorro con ese nombre.');
+    var meta = campoNum_(d.meta, 'Meta'); if (meta === '' || meta <= 0) throw new Error('La meta debe ser mayor a cero.');
+    var fm = texto_(d.fechaMeta, 10); if (fm && !/^\d{4}-\d{2}(-\d{2})?$/.test(fm)) throw new Error('Fecha meta no válida.');
+    var s = { id: previo ? previo.id : uid_(), nombre: nombre, meta: meta, fechaMeta: fm, ubicacion: texto_(d.ubicacion, 80), notas: texto_(d.notas, 300),
+      estado: previo ? previo.estado : 'activo', creado: previo ? previo.creado : iso_(ahora_()), cerrado: previo ? (previo.cerrado || '') : '' };
+    if (previo) l = l.map(function (x) { return x.id === s.id ? s : x; }); else l.push(s);
+    guardarMios_('Sobres', l);
+    log_(previo ? 'AHORRO EDITADO' : 'AHORRO NUEVO', '', s.nombre + ' · meta $' + meta + (fm ? ' para ' + fm : ''));
+    return estado_();
+  });
+}
+function api_borrarSobre_(id) {
+  return conLock_(function () {
+    var l = mios_('Sobres'), s = l.filter(function (x) { return x.id === id; })[0]; if (!s) throw new Error('Ese ahorro ya no existe.');
+    var movs = mios_('SobreMovs');
+    if (movs.some(function (m) { return m.sobreId === id && m.abonoId; })) throw new Error('Este ahorro pagó gastos del mes. Borra primero esos retiros o ciérralo en lugar de borrarlo.');
+    if (Math.abs(saldoSobre_(id, movs)) > 0.005) throw new Error('El ahorro todavía tiene dinero. Sácalo o pásalo a otro ahorro antes de borrarlo.');
+    var pares = movs.filter(function (m) { return m.sobreId === id && m.parId; }).map(function (m) { return m.parId; });
+    guardarMios_('SobreMovs', movs.filter(function (m) { return m.sobreId !== id && pares.indexOf(m.id) < 0; }));
+    guardarMios_('Sobres', l.filter(function (x) { return x.id !== id; }));
+    log_('AHORRO ELIMINADO', '', s.nombre);
+    return estado_();
+  });
+}
+function api_cerrarSobre_(id, cerrar) {
+  return conLock_(function () {
+    var l = mios_('Sobres'), s = l.filter(function (x) { return x.id === id; })[0]; if (!s) throw new Error('Ese ahorro ya no existe.');
+    s.estado = cerrar ? 'cerrado' : 'activo'; s.cerrado = cerrar ? iso_(ahora_()) : '';
+    guardarMios_('Sobres', l);
+    log_(cerrar ? 'AHORRO CUMPLIDO' : 'AHORRO REABIERTO', '', s.nombre + ' · saldo $' + saldoSobre_(id));
+    return estado_();
+  });
+}
+/* d: {sobreId, tipo:'aporte'|'retiro'|'ajuste', monto, fecha, nota, destino, movId} */
+function api_movSobre_(d) {
+  return conLock_(function () {
+    var s = mios_('Sobres').filter(function (x) { return x.id === d.sobreId; })[0]; if (!s) throw new Error('Ese ahorro ya no existe.');
+    if (s.estado === 'cerrado') throw new Error('Este ahorro está cerrado. Reábrelo para moverle dinero.');
+    var tipo = ['aporte', 'retiro', 'ajuste'].indexOf(d.tipo) >= 0 ? d.tipo : 'aporte';
+    var v = campoNum_(d.monto, 'Monto'); if (v === '' || v === 0) throw new Error('Escribe el monto.');
+    if (tipo !== 'ajuste' && v < 0) throw new Error('El monto debe ser mayor a cero.');
+    var movs = mios_('SobreMovs'), saldo = saldoSobre_(s.id, movs);
+    if (tipo === 'retiro' && v > saldo + 0.005) throw new Error('El ahorro solo tiene $' + saldo.toFixed(2) + '.');
+    if (tipo === 'ajuste' && saldo + v < -0.005) throw new Error('El ajuste dejaría el ahorro en negativo.');
+    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 200);
+    var mv = { id: uid_(), sobreId: s.id, fecha: f, tipo: tipo, monto: r2_(v), nota: nota, destino: '', movId: '', abonoId: '', parId: '', creado: ahora };
+    var det = '';
+    if (tipo === 'retiro') {
+      mv.destino = ['gasto', 'disponible', 'fuera'].indexOf(d.destino) >= 0 ? d.destino : 'fuera';
+      if (mv.destino === 'gasto') {
+        var meses = revisarCandados_(), lista = mios_('Movimientos'), g = lista.filter(function (x) { return x.id === d.movId; })[0];
+        if (!g || g.tipo !== 'Gasto') throw new Error('Elige el gasto que se pagó con este ahorro.');
+        editable_(g.mes, meses);
+        var abonos = mios_('Abonos');
+        if (!abonos.some(function (a) { return a.movId === g.id; }) && aplicado_(g) > 0)
+          abonos.push({ id: uid_(), movId: g.id, fecha: (g.actualizado || ahora).slice(0, 10), monto: r2_(aplicado_(g)), nota: 'Registrado antes del historial', creado: ahora });
+        var ab = { id: uid_(), movId: g.id, fecha: f, monto: r2_(v), nota: 'Pagado con ahorro «' + s.nombre + '»' + (nota ? ' · ' + nota : ''), creado: ahora, reasId: '' };
+        abonos.push(ab); recalcularMov_(g, abonos);
+        guardarMios_('Abonos', abonos); guardarMios_('Movimientos', lista);
+        mv.movId = g.id; mv.abonoId = ab.id; det = ' · pagó ' + g.concepto + ' (' + g.mes + ')';
+      }
+    }
+    movs.push(mv); guardarMios_('SobreMovs', movs);
+    log_('AHORRO ' + tipo.toUpperCase(), f.slice(0, 7), s.nombre + ' · $' + r2_(v) + det);
+    return estado_();
+  });
+}
+function api_traspasoSobre_(d) {
+  return conLock_(function () {
+    var l = mios_('Sobres'), a = l.filter(function (x) { return x.id === d.deId; })[0], b = l.filter(function (x) { return x.id === d.aId; })[0];
+    if (!a || !b || a.id === b.id) throw new Error('Elige dos ahorros distintos.');
+    if (a.estado === 'cerrado' || b.estado === 'cerrado') throw new Error('Uno de los ahorros está cerrado.');
+    var v = campoNum_(d.monto, 'Monto'); if (v === '' || v <= 0) throw new Error('El monto debe ser mayor a cero.');
+    var movs = mios_('SobreMovs'), saldo = saldoSobre_(a.id, movs);
+    if (v > saldo + 0.005) throw new Error(a.nombre + ' solo tiene $' + saldo.toFixed(2) + '.');
+    var f = fechaOk_(d.fecha), ahora = iso_(ahora_()), nota = texto_(d.nota, 200), i1 = uid_(), i2 = uid_();
+    movs.push({ id: i1, sobreId: a.id, fecha: f, tipo: 'traspaso_sal', monto: r2_(v), nota: 'A «' + b.nombre + '»' + (nota ? ' · ' + nota : ''), destino: '', movId: '', abonoId: '', parId: i2, creado: ahora });
+    movs.push({ id: i2, sobreId: b.id, fecha: f, tipo: 'traspaso_ent', monto: r2_(v), nota: 'De «' + a.nombre + '»' + (nota ? ' · ' + nota : ''), destino: '', movId: '', abonoId: '', parId: i1, creado: ahora });
+    guardarMios_('SobreMovs', movs);
+    log_('AHORRO TRASPASO', f.slice(0, 7), '$' + r2_(v) + ' de ' + a.nombre + ' a ' + b.nombre);
+    return estado_();
+  });
+}
+function api_borrarMovSobre_(id) {
+  return conLock_(function () {
+    var movs = mios_('SobreMovs'), m = movs.filter(function (x) { return x.id === id; })[0]; if (!m) throw new Error('Ese movimiento ya no existe.');
+    var quitar = [m.id]; if (m.parId) quitar.push(m.parId);
+    if (m.tipo === 'aporte' || m.tipo === 'traspaso_ent' || (m.tipo === 'ajuste' && num_(m.monto) > 0)) {
+      var resto = r2_(saldoSobre_(m.sobreId, movs) - num_(m.monto));
+      if (resto < -0.005) throw new Error('No se puede borrar: ese dinero ya se usó. Borra primero los retiros posteriores.');
+    }
+    if (m.abonoId) {
+      var lista = mios_('Movimientos'), g = lista.filter(function (x) { return x.id === m.movId; })[0], abonos = mios_('Abonos');
+      if (g) editable_(g.mes, revisarCandados_());
+      abonos = abonos.filter(function (a) { return a.id !== m.abonoId; });
+      if (g) { recalcularMov_(g, abonos); guardarMios_('Movimientos', lista); }
+      guardarMios_('Abonos', abonos);
+    }
+    guardarMios_('SobreMovs', movs.filter(function (x) { return quitar.indexOf(x.id) < 0; }));
+    log_('AHORRO MOV. ELIMINADO', '', m.tipo + ' $' + num_(m.monto));
+    return estado_();
+  });
+}
 /* Gastos Juances · Réplica local (v2.8)
    Ejecuta en el teléfono las mismas reglas del servidor sobre una copia de tus datos,
    para que el cambio aparezca al instante. Luego se envía a Google en segundo plano. */
@@ -1804,7 +1986,7 @@ function replicaEjecutar(S, fn, args) {
   var e = S.yo.email, cl = function (l) { return (l || []).map(function (r) { var o = JSON.parse(JSON.stringify(r)); o.usuario = e; return o; }); };
   __DB = {
     Movimientos: cl(S.movimientos), Meses: cl(S.meses), Conceptos: cl(S.conceptos), Categorias: cl(S.categorias), Abonos: cl(S.abonos),
-    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes), Reasignaciones: cl(S.reasignaciones),
+    Planes: cl(S.planes), Presupuestos: cl(S.presupuestos), Comprobantes: cl(S.comprobantes), Reasignaciones: cl(S.reasignaciones), Sobres: cl(S.sobres), SobreMovs: cl(S.sobreMovs),
     UConfig: [{ usuario: e, clave: 'minutosReapertura', valor: String(S.config && S.config.minutosReapertura || '30') }, { usuario: e, clave: 'umbralJusto', valor: String(S.config && S.config.umbralJusto || '1000') }],
     Usuarios: [{ email: e, nombre: S.yo.nombre || '', rol: 'Usuario', activo: 'Sí' }], Bitacora: [], Config: [], Dispositivos: [], Notificaciones: [], Sesiones: []
   };
@@ -1905,9 +2087,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.17.1';
+const APP_VERSION = '2.18.0';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.18.0', f: '28 dic 2026', c: ['Nuevo módulo «Ahorros y proyectos» (pestaña Ahorros): sobres amarillos con meta y fecha meta, por ejemplo XV años de Sofi, pasaporte, visa o moto', 'Apartar a tu elección, cuando quieras o desde un ingreso: el billete entra al sobre y el nivel sube', 'Colores: amarillo en curso, naranja si vas atrasado y verde lima con festejo al cumplir la meta; te sugiere cuánto apartar por quincena', 'Sacar dinero para pagar un gasto del mes (queda ligado y no se cuenta doble), regresarlo a tu dinero o usarlo fuera; pasar dinero entre sobres e intereses como ajuste', 'Lo apartado se descuenta de tu dinero disponible sin contarse como gasto; Inicio y el PDF del mes lo muestran aparte', 'Al usar o vaciar un sobre se cierra y pasa a «Cumplidos»'] },
   { v: '2.17.1', f: '28 dic 2026', c: ['Comprobante de compra: los tickets ya no van pegados dentro de la imagen; se mandan aparte en su tamaño original y la imagen indica cuántos van adjuntos, así se lee bien en WhatsApp'] },
   { v: '2.17.0', f: '28 dic 2026', c: ['Planes → Comprobante de compra: elige compras de una tarjeta y comparte una imagen con fecha, descripción, monto registrado, meses y mensualidad', 'Las fotos de los tickets adjuntos van en la imagen, bien visibles, y se comparten también los archivos originales', 'Sello «COMPRA REGISTRADA» con la fecha y total registrado'] },
   { v: '2.16.0', f: '28 dic 2026', c: ['Comprobantes → Aviso de adeudo: elige uno o varios gastos pendientes del mes, por categoría, y comparte una imagen con lo registrado, lo ya pagado y lo que se debe', 'Sello «ADEUDO REGISTRADO» con la fecha y total que se debe; no registra ningún pago'] },
@@ -1970,7 +2153,7 @@ async function rpcRaw(fn, args, extra){
    El cambio se aplica al instante en el teléfono con las mismas reglas del servidor (réplica),
    y se manda a Google por detrás, en orden. La cola se guarda en el teléfono: si no hay señal
    o se cierra la app, se envía después. Si Google rechaza algo, se restaura lo que hay en Google. */
-const LOCALES = new Set(['pasarSaldo', 'restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
+const LOCALES = new Set(['guardarSobre', 'borrarSobre', 'cerrarSobre', 'movSobre', 'traspasoSobre', 'borrarMovSobre', 'pasarSaldo', 'restaurar', 'reasignar', 'borrarReasignacion', 'guardarMov', 'borrarMov', 'agregarAbono', 'borrarAbono', 'liquidar', 'copiarAnterior', 'guardarConcepto', 'borrarConcepto', 'guardarCategoria', 'borrarCategoria', 'guardarPresupuesto', 'guardarPlan', 'borrarPlan', 'marcarMensualidad']);
 const COLA = { l: (() => { try { return JSON.parse(localStorage.getItem('gj_cola') || '[]'); } catch(e) { return []; } })(), enviando: false, t: null, fallas: 0, soloMemoria: false };
 function guardarCola(){ try { localStorage.setItem('gj_cola', JSON.stringify(COLA.l)); COLA.soloMemoria = false; } catch(e) { if (!COLA.soloMemoria) toast('Hay comprobantes grandes en espera: no cierres la app hasta que se envíen.', true); COLA.soloMemoria = true; } }
 const replicaLista = () => window.MODO === 'pwa' && typeof replicaEjecutar === 'function' && S && S.yo && Array.isArray(S.movimientos);
@@ -2126,6 +2309,7 @@ function shell(){
     <button data-act="go" data-v="mes">${IC.cal}Mes</button>
     <button data-act="go" data-v="catalogo">${IC.list}Catálogo</button>
     <button data-act="go" data-v="planes">${IC.card}Planes</button>
+    <button data-act="go" data-v="ahorros" class="tab-ah">${SOBRE_IC}Ahorros</button>
     <button data-act="go" data-v="ajustes">${IC.gear}Ajustes</button>
   </nav>`;
 
@@ -2144,11 +2328,13 @@ function render(){
   if (!S) return;
   if (!UI.mes || !mesInfo(UI.mes)) UI.mes = mesDefault();
   const v = $('#view'); if (!v) return;
-  try { v.innerHTML = ({inicio: vInicio, mes: vMes, catalogo: vCatalogo, planes: vPlanes, ajustes: vAjustes})[UI.view](); }
+  try { v.innerHTML = ({inicio: vInicio, mes: vMes, catalogo: vCatalogo, planes: vPlanes, ahorros: vAhorros, ajustes: vAjustes})[UI.view](); }
   catch(err) { console.error(err); v.innerHTML = `<div class="card" style="border-color:var(--accent)"><b>Algo falló al mostrar esta sección.</b><p class="mut" style="font-size:12.5px;margin:6px 0">Mándale esta captura a soporte:</p><code style="display:block;white-space:pre-wrap;font-size:11.5px">${esc((err && err.message) || err)}\n${esc(String(err && err.stack || '').split('\n').slice(1, 4).join('\n'))}</code><button class="btn ghost" style="margin-top:10px" data-act="go" data-v="inicio">Volver al inicio</button></div>`; }
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === UI.view));
   const fab = $('#fab');
-  fab.classList.toggle('hidden', !((UI.view === 'mes' && UI.mes && editable(UI.mes) && puedeEditar()) || ((UI.view === 'catalogo' || UI.view === 'planes') && puedeEditar())));
+  fab.classList.toggle('hidden', !((UI.view === 'mes' && UI.mes && editable(UI.mes) && puedeEditar()) || ((UI.view === 'catalogo' || UI.view === 'planes' || UI.view === 'ahorros') && puedeEditar())));
+  fab.classList.toggle('ah', UI.view === 'ahorros');
+  if (UI.view === 'ahorros') animarSobres();
   const k = nAlertas(), c = $('#bellCnt'); if (c) { c.textContent = k; c.classList.toggle('hidden', !k); }
   const bp = $('#btnPriv'); if (bp) { bp.innerHTML = UI.priv ? IC.eyeOff : IC.eye; bp.classList.toggle('on', UI.priv); }
   badge(); renderSync();
@@ -2190,6 +2376,7 @@ function vInicio(){
     <div class="sub">Ingreso esperado − pagado − pendiente${proy ? ' · incluye ' + proy + ' montos proyectados' : ''}</div>
     <div class="row"><div class="hchip">Ingreso esperado<b class="num">${fmt(T.esp, true)}</b></div><div class="hchip">Gastos comprometidos<b class="num">${fmt(T.gas, true)}</b></div></div>
   </div>
+  ${ahorroInicioHTML()}
   <div class="sec">Próximos pagos <button class="link" data-act="alertas">Ver alertas →</button></div>
   ${proximosHTML(6)}
   <div class="kpis">
@@ -2251,6 +2438,134 @@ function mesesHTML(mes){
   return `<div class="mcards">${S.meses.map(m => { const [c, t] = est(m);
     return `<button class="mc ${c} ${m.mes === mes ? 'on' : ''}" data-act="selMes" data-m="${m.mes}"><b>${etq(m.mes)}</b><small>${c === 'cerrado' ? LOCK : c === 'reabierto' ? UNLOCK : ''}${t}</small></button>`; }).join('')}
     ${puedeEditar() ? `<button class="mc gen" data-act="generar"><b>${etq(sig)}</b><small>＋ generar</small></button>` : ''}</div>`;
+}
+/* ================== v2.18 · Ahorros y proyectos (sobres) ================== */
+const SOBRE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+const movsDe = id => (S.sobreMovs || []).filter(m => m.sobreId === id).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || String(b.creado || '').localeCompare(String(a.creado || '')));
+const saldoS = id => saldoSobre_(id, S.sobreMovs || []);
+const sobresActivos = () => (S.sobres || []).filter(s => s.estado !== 'cerrado');
+function infoSobre(s){
+  const saldo = saldoS(s.id), meta = n(s.meta) || 0, pct = meta ? saldo / meta : 0, ok = meta > 0 && saldo >= meta - 0.005;
+  let fm = s.fechaMeta ? (s.fechaMeta.length === 7 ? s.fechaMeta + '-28' : s.fechaMeta) : '', atr = false, sug = '', quin = 0;
+  if (fm && !ok) {
+    const ini = new Date((s.creado || hoyISO()).slice(0, 10) + 'T12:00'), fin = new Date(fm + 'T12:00'), hoy = new Date();
+    const tot = Math.max(1, fin - ini), trans = Math.min(1, Math.max(0, (hoy - ini) / tot));
+    quin = Math.max(1, Math.ceil((fin - hoy) / (15 * 864e5)));
+    atr = fin < hoy || (trans > 0.15 && pct + 0.05 < trans);
+    sug = fin < hoy ? 'La fecha meta ya pasó' : 'Unos ' + fmt(Math.ceil((meta - saldo) / quin), true) + ' por quincena para llegar a tiempo';
+  }
+  return { saldo, meta, pct: Math.max(0, pct), ok, atr, sug, falta: Math.max(0, meta - saldo), fm };
+}
+function apartadoMes(mes){
+  /* El retiro que paga un gasto cuenta en el mes de ese gasto, para que su pago y el retiro se compensen */
+  const mesDe = m => { if (m.tipo === 'retiro' && m.destino === 'gasto') { const g = (S.movimientos || []).find(x => x.id === m.movId); if (g) return g.mes; } return (m.fecha || '').slice(0, 7); };
+  const l = (S.sobreMovs || []).filter(m => mesDe(m) === mes);
+  const ap = sum(l.filter(m => m.tipo === 'aporte'), m => n(m.monto)), vuelve = sum(l.filter(m => m.tipo === 'retiro' && (m.destino === 'gasto' || m.destino === 'disponible')), m => n(m.monto));
+  return { ap: r2(ap), vuelve: r2(vuelve), neto: r2(ap - vuelve) };
+}
+function ahorroInicioHTML(){
+  const l = S.sobres || []; if (!l.length) return '';
+  const tot = sum(sobresActivos(), s => saldoS(s.id)), mes = mesDefault(), A = apartadoMes(mes), C = calc(mes), cumplidas = sobresActivos().filter(s => infoSobre(s).ok).length;
+  return `<button class="ahini" data-act="go" data-v="ahorros"><span class="ic">${SOBRE_IC}</span><span><small>Ahorros y proyectos</small><b class="num">${fmt(tot, true)}</b><em>${sobresActivos().length} ${sobresActivos().length === 1 ? 'ahorro' : 'ahorros'}${cumplidas ? ' · ' + cumplidas + ' con meta cumplida' : ''}</em></span>
+    <span class="r"><small>${A.neto < 0 ? 'Usado de ahorros' : 'Apartado'} en ${etq(mes)}</small><b class="num">${fmt(Math.abs(A.neto), true)}</b><em>disponible ${fmt(C.real - A.neto, true)}</em></span></button>`;
+}
+function vAhorros(){
+  const act = sobresActivos(), cer = (S.sobres || []).filter(s => s.estado === 'cerrado'), mes = mesDefault(), A = apartadoMes(mes), C = calc(mes);
+  const tot = sum(act, s => saldoS(s.id)), metas = act.filter(s => infoSobre(s).ok).length;
+  const card = s => { const i = infoSobre(s), cl = i.ok ? 'ok' : i.atr ? 'at' : '', p = Math.min(100, Math.round(i.pct * 100));
+    return `<button class="sobre ${cl}" data-act="verSobre" data-id="${s.id}" data-s="${s.id}"><span class="lvl" style="--p:${p}%"></span><span class="flap"></span><span class="bill"></span><span class="conf"></span>
+      <span class="pc">${i.ok ? '✓ meta' : p + '%'}</span>
+      <span class="ct"><b>${esc(s.nombre)}</b><span class="num">${fmt(i.saldo, true)}</span><small>${i.ok ? '¡Meta cumplida!' : 'de ' + fmt(i.meta, true) + (s.fechaMeta ? ' · ' + (i.atr ? 'atrasado' : fCortaMeta(s.fechaMeta)) : '')}</small></span></button>`; };
+  return `<div class="ahz">
+    <div class="ahhd"><div><h2>Ahorros y proyectos</h2><p>Tu dinero apartado por metas. Toca un sobre para abrirlo.</p></div>${puedeEditar() ? '<button class="ahnew" data-act="nuevoSobre">＋ Nuevo</button>' : ''}</div>
+    <div class="ahres"><div><span>Guardado en sobres</span><b class="num">${fmt(tot, true)}</b></div><div><span>${A.neto < 0 ? 'Usado de ahorros' : 'Apartado'} en ${etq(mes)}</span><b class="num">${fmt(Math.abs(A.neto), true)}</b></div>
+      <div><span>Disponible después de apartar</span><b class="num ${C.real - A.neto < 0 ? 'neg' : ''}">${fmt(C.real - A.neto, true)}</b></div><div><span>Metas cumplidas</span><b>${metas} de ${act.length}</b></div></div>
+    ${act.length ? `<div class="sobres">${act.map(card).join('')}</div>
+      <div class="ahlg"><span><i style="background:#FFC107"></i>En curso</span><span><i style="background:#FF9A3C"></i>Atrasado</span><span><i style="background:#9BEA2C"></i>Meta cumplida</span></div>`
+      : `<div class="ahvacio"><span class="big">${SOBRE_IC}</span><b>Crea tu primer ahorro</b><p>Por ejemplo: XV años de Sofi, pasaporte, visa o la moto. Le pones meta y fecha, y vas apartando lo que quieras cuando puedas.</p>${puedeEditar() ? '<button class="ahnew" data-act="nuevoSobre">＋ Nuevo ahorro</button>' : ''}</div>`}
+    ${cer.length ? `<details class="ahcer"><summary>Cumplidos y cerrados · ${cer.length}</summary>${cer.map(s => `<button class="row" data-act="verSobre" data-id="${s.id}"><span class="con">✓ ${esc(s.nombre)}<span class="meta">meta ${fmt(s.meta, true)} · cerrado ${s.cerrado ? fLarga(s.cerrado.slice(0, 10)) : ''}</span></span><span class="mon num">${fmt(saldoS(s.id), true)}</span></button>`).join('')}</details>` : ''}
+  </div>`;
+}
+const fCortaMeta = f => { const [y, m] = f.split('-').map(Number); return MC[m - 1].toLowerCase() + ' ' + y; };
+/* Animaciones: billete que entra y confeti al cumplir */
+function animarSobres(){
+  const a = UI.animSobre; if (!a) return; UI.animSobre = null;
+  const el = document.querySelector(`.sobre[data-s="${a.id}"]`); if (!el) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lv = el.querySelector('.lvl'), p = lv.style.getPropertyValue('--p'); lv.style.setProperty('--p', a.desde + '%');
+  requestAnimationFrame(() => { if (a.tipo === 'aporte') el.classList.add('entra'); setTimeout(() => lv.style.setProperty('--p', p), a.tipo === 'aporte' ? 650 : 50); });
+  if (a.cumple) { setTimeout(() => { const cf = el.querySelector('.conf'); ['#FF4D8D', '#2EC4F1', '#FFC107', '#7C3AED', '#3B6D11', '#FF7A00'].forEach((c, i) => { for (let k = 0; k < 4; k++) { const e = document.createElement('i'); e.style.background = c; e.style.setProperty('--x', Math.round(Math.cos((i * 4 + k) * 0.55) * 80) + 'px'); e.style.setProperty('--y', Math.round(Math.sin((i * 4 + k) * 0.55) * 70 - 30) + 'px'); cf.appendChild(e); } }); el.classList.add('fiesta'); toast('¡Meta cumplida! 🎉'); }, 1300); }
+}
+function sheetSobre(s){
+  const nuevo = !s; s = s || { nombre: '', meta: '', fechaMeta: '', ubicacion: '', notas: '' };
+  openSheet(`<div class="ahsheet"><h2>${nuevo ? 'Nuevo ahorro o proyecto' : 'Editar ' + esc(s.nombre)}</h2>
+    <div class="f"><label>Nombre</label><input id="sbN" value="${esc(s.nombre)}" placeholder="XV años de Sofi, pasaporte, moto…" maxlength="80"></div>
+    <div class="row2"><div class="f"><label>Meta</label><input id="sbM" type="number" inputmode="decimal" step="0.01" value="${esc(s.meta)}" placeholder="0.00"></div>
+      <div class="f"><label>Fecha meta (opcional)</label><input id="sbF" type="date" value="${esc(s.fechaMeta && s.fechaMeta.length === 7 ? s.fechaMeta + '-28' : s.fechaMeta)}"></div></div>
+    <div class="f"><label>¿Dónde está el dinero? (opcional)</label><input id="sbU" value="${esc(s.ubicacion)}" placeholder="Efectivo, cuenta de ahorro, inversión…" maxlength="80"></div>
+    <div class="f"><label>Notas (opcional)</label><textarea id="sbT" rows="2" maxlength="300">${esc(s.notas)}</textarea></div>
+    <div class="acts">${nuevo ? '' : `<button class="btn ghost" data-act="borrarSobre" data-id="${s.id}">Eliminar</button>`}<button class="btn ah" data-act="submit">${nuevo ? 'Crear ahorro' : 'Guardar'}</button></div></div>`,
+    async () => { if (await call('guardarSobre', { id: nuevo ? undefined : s.id, nombre: val('sbN'), meta: val('sbM'), fechaMeta: val('sbF'), ubicacion: val('sbU'), notas: val('sbT') })) { closeSheet(); toast(nuevo ? 'Ahorro creado' : 'Ahorro guardado'); } });
+}
+const TIPOMV = { aporte: ['Apartado', '+', 'in'], retiro: ['Retiro', '−', 'out'], ajuste: ['Ajuste', '±', 'aj'], traspaso_ent: ['Recibido', '+', 'in'], traspaso_sal: ['Enviado', '−', 'out'] };
+function verSobre(id){
+  const s = (S.sobres || []).find(x => x.id === id); if (!s) return;
+  const i = infoSobre(s), ed = puedeEditar(), cerrado = s.estado === 'cerrado', cl = i.ok ? 'ok' : i.atr ? 'at' : '';
+  const dest = m => m.tipo !== 'retiro' ? '' : m.destino === 'gasto' ? ' · pagó un gasto' : m.destino === 'disponible' ? ' · regresó a tu dinero' : ' · usado fuera de la app';
+  openSheet(`<div class="ahsheet ver ${cl}"><div class="ahenv"><span class="flap"></span></div>
+    <h2>${esc(s.nombre)}</h2><p class="lead">${cerrado ? 'Cerrado' + (s.cerrado ? ' el ' + fLarga(s.cerrado.slice(0, 10)) : '') : i.ok ? '¡Meta cumplida!' : 'Meta ' + fmt(i.meta, true) + (s.fechaMeta ? ' al ' + fLarga(i.fm) : '')}${s.ubicacion ? ' · ' + esc(s.ubicacion) : ''}</p>
+    <div class="ahbig"><b class="num">${fmt(i.saldo, true)}</b><span>de ${fmt(i.meta, true)}</span></div>
+    <div class="ahbar"><i style="width:${Math.min(100, i.pct * 100)}%"></i></div>
+    <p class="ahsug">${i.ok ? (cerrado ? '' : 'Ya llegaste. Puedes seguir juntando; cuando lo uses o lo vacíes, ciérralo y pasa a «Cumplidos».') : 'Te faltan ' + fmt(i.falta, true) + (i.sug ? ' · ' + i.sug : '')}</p>
+    ${s.notas ? `<p class="mut" style="font-size:12.5px">${esc(s.notas)}</p>` : ''}
+    ${ed && !cerrado ? `<div class="ahacts"><button class="btn ah" data-act="movSobre" data-t="aporte" data-id="${s.id}">＋ Apartar</button><button class="btn ghost" data-act="movSobre" data-t="retiro" data-id="${s.id}" ${i.saldo <= 0 ? 'disabled' : ''}>Sacar dinero</button></div>
+      <div class="ahacts sm"><button class="link" data-act="traspasoSobre" data-id="${s.id}">⇄ Pasar a otro ahorro</button><button class="link" data-act="movSobre" data-t="ajuste" data-id="${s.id}">± Ajuste o intereses</button><button class="link" data-act="editSobre" data-id="${s.id}">✎ Editar</button></div>` : ''}
+    <div class="sec" style="margin-top:14px">Movimientos</div>
+    <div class="ahmv">${movsDe(s.id).map(m => { const t = TIPOMV[m.tipo] || [m.tipo, '', ''], neg = m.tipo === 'retiro' || m.tipo === 'traspaso_sal' || (m.tipo === 'ajuste' && n(m.monto) < 0);
+      return `<div class="mvr"><span><b>${t[0]}</b> · ${fLarga(m.fecha)}${dest(m)}${m.nota ? '<em>' + esc(m.nota) + '</em>' : ''}</span><span class="num ${neg ? 'out' : 'in'}">${neg ? '−' : '+'} ${fmt(Math.abs(n(m.monto)), true)}</span>${ed && !cerrado ? `<button class="x" data-act="borrarMovSobre" data-id="${m.id}" aria-label="Eliminar">✕</button>` : '<span></span>'}</div>`; }).join('') || '<p class="mut" style="font-size:13px">Aún no hay movimientos. Toca «Apartar» para meter el primer billete.</p>'}</div>
+    <div class="acts">${ed ? (cerrado ? `<button class="btn ghost" data-act="cerrarSobre" data-id="${s.id}" data-c="">Reabrir</button>` : `<button class="btn ghost" data-act="cerrarSobre" data-id="${s.id}" data-c="1">${i.saldo <= 0.005 || i.ok ? 'Cerrar y pasar a cumplidos' : 'Cerrar ahorro'}</button>`) : ''}<button class="btn dark" data-act="closeSheet">Listo</button></div></div>`);
+  UI.sobreAbierto = id;
+}
+function sheetMovSobre(id, tipo, montoSug, notaSug){
+  const s = (S.sobres || []).find(x => x.id === id), i = infoSobre(s), mes = mesDefault();
+  const gastos = (S.movimientos || []).filter(m => m.tipo === 'Gasto' && editable(m.mes) && m.monto !== '' && saldo(m) > 0.005).sort((a, b) => b.mes.localeCompare(a.mes) || a.concepto.localeCompare(b.concepto));
+  const tit = { aporte: 'Apartar a «' + s.nombre + '»', retiro: 'Sacar dinero de «' + s.nombre + '»', ajuste: 'Ajuste o intereses' }[tipo];
+  openSheet(`<div class="ahsheet"><h2>${esc(tit)}</h2><p class="lead">${tipo === 'aporte' ? 'Sale de tu dinero del mes y entra al sobre. ' + (i.falta > 0 ? 'Le faltan ' + fmt(i.falta, true) + '.' : 'Ya cumplió su meta.') : tipo === 'retiro' ? 'Tiene ' + fmt(i.saldo, true) + ' guardados.' : 'Intereses o corrección. Usa negativo para restar. No toca tu dinero del mes.'}</p>
+    <div class="row2"><div class="f"><label>Monto</label><input id="smM" type="number" inputmode="decimal" step="0.01" value="${montoSug || ''}" placeholder="0.00"></div><div class="f"><label>Fecha</label><input id="smF" type="date" value="${hoyISO()}"></div></div>
+    ${tipo === 'retiro' ? `<div class="f"><label>¿Para qué se usó?</label><select id="smD"><option value="gasto">Para pagar un gasto registrado en el mes</option><option value="disponible">Regresa a mi dinero del mes</option><option value="fuera">Se usó fuera de la app (no está registrado)</option></select></div>
+      <div class="f" id="smGw"><label>Gasto que se pagó</label><select id="smG">${gastos.length ? gastos.map(m => `<option value="${m.id}">${esc(m.concepto)} · ${etq(m.mes)} · resta ${fmt(saldo(m), true)}</option>`).join('') : '<option value="">No hay gastos pendientes en meses abiertos</option>'}</select><div class="hint"><span>El gasto recibe un abono «Pagado con ahorro» y no se cuenta dos veces.</span></div></div>` : ''}
+    <div class="f"><label>Nota (opcional)</label><input id="smT" value="${esc(notaSug || '')}" placeholder="${tipo === 'aporte' ? 'Quincena, me sobró del mes…' : ''}" maxlength="200"></div>
+    <div class="acts"><button class="btn ghost" data-act="verSobre" data-id="${s.id}">Volver</button><button class="btn ah" data-act="submit">${tipo === 'aporte' ? 'Apartar' : tipo === 'retiro' ? 'Sacar' : 'Guardar ajuste'}</button></div></div>`,
+    async () => {
+      const antes = infoSobre(s), d = { sobreId: s.id, tipo, monto: val('smM'), fecha: val('smF'), nota: val('smT') };
+      if (tipo === 'retiro') { d.destino = val('smD'); if (d.destino === 'gasto') { d.movId = val('smG'); if (!d.movId) return toast('Elige el gasto o cambia el destino', true); } }
+      if (await call('movSobre', d)) { const des = infoSobre(s);
+        UI.animSobre = { id: s.id, tipo, desde: Math.min(100, Math.round(antes.pct * 100)), cumple: !antes.ok && des.ok };
+        closeSheet(); if (UI.view !== 'ahorros') { UI.view = 'ahorros'; } render(); scrollTo(0, 0);
+        toast(tipo === 'aporte' ? 'Apartado ' + fmt(n(d.monto)) + ' a ' + s.nombre : tipo === 'retiro' ? 'Retiro registrado' : 'Ajuste guardado'); }
+    });
+  if (tipo === 'retiro') { const sel = $('#smD'), w = $('#smGw'); sel.onchange = () => { w.style.display = sel.value === 'gasto' ? '' : 'none'; }; if (!gastos.length) { sel.value = 'disponible'; w.style.display = 'none'; } }
+}
+function sheetTraspaso(id){
+  const s = (S.sobres || []).find(x => x.id === id), otros = sobresActivos().filter(x => x.id !== id);
+  if (!otros.length) return toast('Necesitas otro ahorro activo para pasarle dinero', true);
+  openSheet(`<div class="ahsheet"><h2>Pasar dinero de «${esc(s.nombre)}»</h2><p class="lead">Tiene ${fmt(saldoS(s.id), true)}. No toca tu dinero del mes.</p>
+    <div class="f"><label>A qué ahorro</label><select id="stA">${otros.map(o => `<option value="${o.id}">${esc(o.nombre)} · ${fmt(saldoS(o.id), true)}</option>`).join('')}</select></div>
+    <div class="row2"><div class="f"><label>Monto</label><input id="stM" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div><div class="f"><label>Fecha</label><input id="stF" type="date" value="${hoyISO()}"></div></div>
+    <div class="acts"><button class="btn ghost" data-act="verSobre" data-id="${s.id}">Volver</button><button class="btn ah" data-act="submit">Pasar dinero</button></div></div>`,
+    async () => { if (await call('traspasoSobre', { deId: s.id, aId: val('stA'), monto: val('stM'), fecha: val('stF') })) { closeSheet(); render(); toast('Dinero pasado'); } });
+}
+function sheetApartarDe(movId){
+  const m = S.movimientos.find(x => x.id === movId), l = sobresActivos();
+  openSheet(`<div class="ahsheet"><h2>Apartar a ahorros</h2><p class="lead">De ${esc(m.concepto)} · ${etq(m.mes)}${aplicado(m) > 0 ? ' · cobrado ' + fmt(aplicado(m), true) : ''}. Tú eliges cuánto y a qué ahorro.</p>
+    <div class="ahpick">${l.map(s => { const i = infoSobre(s); return `<label class="ahp"><input type="radio" name="ahs" value="${s.id}"><span><b>${esc(s.nombre)}</b><small>${fmt(i.saldo, true)} de ${fmt(i.meta, true)}${i.sug && !i.ok ? ' · ' + i.sug.toLowerCase() : ''}</small></span></label>`; }).join('')}</div>
+    <div class="row2"><div class="f"><label>Monto</label><input id="saM" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div><div class="f"><label>Fecha</label><input id="saF" type="date" value="${hoyISO()}"></div></div>
+    <div class="acts"><button class="btn ghost" data-act="closeSheet">Cancelar</button><button class="btn ah" data-act="submit">Apartar</button></div></div>`,
+    async () => { const el = document.querySelector('input[name="ahs"]:checked'); if (!el) return toast('Elige un ahorro', true);
+      const s = l.find(x => x.id === el.value), antes = infoSobre(s);
+      if (await call('movSobre', { sobreId: s.id, tipo: 'aporte', monto: val('saM'), fecha: val('saF'), nota: 'De ' + m.concepto })) { const des = infoSobre(s);
+        UI.animSobre = { id: s.id, tipo: 'aporte', desde: Math.min(100, Math.round(antes.pct * 100)), cumple: !antes.ok && des.ok };
+        closeSheet(); UI.view = 'ahorros'; render(); scrollTo(0, 0); toast('Apartado a ' + s.nombre); } });
 }
 function vMes(){
   if (!UI.mes) return vInicio();
@@ -2599,6 +2914,7 @@ function sheetMov(m, tipoNuevo){
         : `<div class="f"><label>${L.ab} · saldo</label><div class="ro num">${fmt(aplicado(m), true)} <span class="mut">· ${m.monto === '' ? '—' : sd < 0 ? 'pagado de más ' + fmt(-sd, true) : fmt(sd, true)}</span></div></div>`}
     </div>
     ${nuevo ? '' : arrastreHTML(m)}
+    ${!nuevo && tipo === 'Ingreso' && puedeEditar() && sobresActivos().length ? `<button class="btn block ahbtn" data-act="apartarDe" data-id="${m.id}">${SOBRE_IC} Apartar a ahorros${aplicado(m) > 0 ? ' de lo cobrado (' + fmt(aplicado(m), true) + ')' : ''}</button>` : ''}
     ${!nuevo && ed && tipo === 'Gasto' && m.monto !== '' && sd > 0.005 && m.estatus !== 'Transferir' ? `<button class="btn ghost block pasar" data-act="pasarSaldo" data-id="${m.id}">➜ Pasar saldo de ${fmt(sd, true)} a ${etq(sumarMes(m.mes, 1))}<small>${S.meses.some(x => x.mes === sumarMes(m.mes, 1)) ? 'Se suma ya a su renglón de ese mes' : 'Se suma a su renglón al generar ese mes'}</small></button>` : ''}
     ${totReas > 0.005 ? `<div class="mut" style="font-size:12.5px;margin:-6px 0 12px">Monto original ${fmt(n(m.monto) + totReas, true)} · usado para otros conceptos <b style="color:#9A6A0E">−${fmt(totReas, true)}</b></div>` : ''}
     ${ed && m.origen !== 'tarjeta' && m.origen !== 'transferido' && !leerArrastre_(m).length && !tarjetaDeConcepto(m.concepto) ? (() => { const cf = S.conceptos.find(x => x.tipo === tipo && x.concepto === m.concepto), ya = cf && cf.recurrente && cf.montoFijo !== '' && cf.montoFijo != null && m.monto !== '' && n(cf.montoFijo) === n(m.monto);
@@ -2776,7 +3092,7 @@ function sheetPin(){
 /* ================== Acciones ================== */
 function seguro(el, txt){ if (el.dataset.armed === '1') return true; el.dataset.armed = '1'; const t = el.textContent; el.textContent = txt || '¿Seguro? Toca otra vez';
   setTimeout(() => { el.dataset.armed = ''; el.textContent = t; }, 3500); return false; }
-const ETIQ = { enviarPDF:'Enviando PDF a tu correo', pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
+const ETIQ = { guardarSobre:'Guardando ahorro', borrarSobre:'Eliminando ahorro', cerrarSobre:'Actualizando ahorro', movSobre:'Moviendo dinero del ahorro', traspasoSobre:'Pasando dinero entre ahorros', borrarMovSobre:'Eliminando movimiento', enviarPDF:'Enviando PDF a tu correo', pasarSaldo:'Pasando saldo al siguiente mes', restaurar:'Restaurando', reasignar:'Relacionando pago', borrarReasignacion:'Deshaciendo relación', guardarMov:'Guardando cambios', borrarMov:'Eliminando registro', agregarAbono:'Registrando abono', borrarAbono:'Eliminando abono', liquidar:'Registrando pago',
   copiarAnterior:'Copiando montos', sincronizar:'Enviando cambios pendientes', cerrarMes:'Cerrando mes', reabrirMes:'Reabriendo mes', generarMes:'Generando mes', guardarConcepto:'Guardando concepto', borrarConcepto:'Eliminando concepto',
   guardarCategoria:'Guardando categoría', borrarCategoria:'Eliminando categoría', guardarConfig:'Guardando ajustes', guardarUsuario:'Guardando usuario', guardarGlobal:'Guardando integraciones',
   registrarDispositivo:'Activando notificaciones', guardarPresupuesto:'Guardando presupuesto', guardarPlan:'Guardando plan', borrarPlan:'Eliminando plan',
@@ -2830,7 +3146,7 @@ const ACT = {
   filtro: d => { UI.filtro = d.k; render(); },
   catTipo: d => { UI.catTipo = d.t; render(); },
   refresh: () => cargar(true),
-  fab: () => UI.view === 'planes' ? sheetPlan(null, 'Tarjeta') : UI.view === 'catalogo' ? sheetCon(null) : sheetMov(null, UI.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto'),
+  fab: () => UI.view === 'ahorros' ? sheetSobre(null) : UI.view === 'planes' ? sheetPlan(null, 'Tarjeta') : UI.view === 'catalogo' ? sheetCon(null) : sheetMov(null, UI.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto'),
   editMov: d => sheetMov(S.movimientos.find(m => m.id === d.id)),
   movTipo: d => sheetMov(null, d.t),
   usarAnt: () => { $('#mMonto').value = sheetMov.cur.mesAnterior; },
@@ -3481,6 +3797,15 @@ Object.assign(ACT, {
   planTipo: d => sheetPlan(null, d.t),
   editPlan: d => sheetPlan(S.planes.find(p => p.id === d.id)),
   deshacer: d => restaurarPap(d.id),
+  nuevoSobre: () => sheetSobre(null),
+  editSobre: d => sheetSobre((S.sobres || []).find(x => x.id === d.id)),
+  verSobre: d => verSobre(d.id),
+  movSobre: d => sheetMovSobre(d.id, d.t),
+  traspasoSobre: d => sheetTraspaso(d.id),
+  apartarDe: d => sheetApartarDe(d.id),
+  borrarSobre: async (d, el) => { if (!seguro(el, 'Toca otra vez para eliminar')) return; if (await call('borrarSobre', d.id)) { closeSheet(); toast('Ahorro eliminado'); } },
+  cerrarSobre: async (d, el) => { if (d.c && !seguro(el, 'Toca otra vez para cerrar')) return; if (await call('cerrarSobre', d.id, !!d.c)) { closeSheet(); toast(d.c ? 'Pasó a cumplidos' : 'Ahorro reabierto'); } },
+  borrarMovSobre: async (d, el) => { if (!seguro(el, '¿?')) return; const id = UI.sobreAbierto; if (await call('borrarMovSobre', d.id)) { verSobre(id); toast('Movimiento eliminado'); } },
   pasarSaldo: async (d, el) => { const m = S.movimientos.find(x => x.id === d.id), sig = sumarMes(m.mes, 1), ya = S.meses.some(x => x.mes === sig);
     if (!seguro(el, 'Toca otra vez para pasar el saldo')) return;
     if (await call('pasarSaldo', d.id)) { closeSheet(); toast(ya ? 'Saldo sumado a ' + m.concepto + ' de ' + etq(sig) : 'Se sumará a ' + etq(sig) + ' al generarlo'); } },
@@ -3924,6 +4249,12 @@ async function reporteMesPDF(mes){
   txt('TOTAL DEL MES', M + 4, y + 4.9, { b: true, c: '#FFFFFF' });
   txt('Gastos ' + $$(C.gastos) + '   ·   Pagado ' + $$(C.pagado) + '   ·   Pendiente ' + $$(C.pendiente) + (C.transferido ? '   ·   Al sig. mes ' + $$(C.transferido) : '') + '   ·   Balance ' + (C.real < 0 ? '-' : '') + $$(Math.abs(C.real)), M + W - 4, y + 4.9, { a: 'right', b: true, c: '#FFFFFF' });
   y += 10;
+  /* v2.18 · Ahorros del mes (no cuentan como gasto) */
+  const AH = apartadoMes(mes);
+  if ((S.sobres || []).length && (AH.ap || AH.vuelve)) { cabe(9); rect(M, y, W, 7, '#FFF4C7', 1.5); rect(M, y, 1.2, 7, '#E8B800');
+    txt('AHORROS Y PROYECTOS', M + 4, y + 4.6, { b: true, c: '#7A5A00' });
+    txt('Apartado ' + $$(AH.ap) + (AH.vuelve ? '   ·   Usado de ahorros ' + $$(AH.vuelve) : '') + '   ·   Disponible después de apartar ' + (C.real - AH.neto < 0 ? '-' : '') + $$(Math.abs(C.real - AH.neto)) + '   ·   Guardado en sobres ' + $$(sum(sobresActivos(), s => saldoS(s.id))), M + W - 4, y + 4.6, { a: 'right', b: true, c: '#7A5A00' });
+    y += 9; }
 
   /* ---------- Pie de página ---------- */
   const tp = doc.getNumberOfPages();
