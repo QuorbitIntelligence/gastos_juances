@@ -633,6 +633,16 @@ textarea.abnota{min-height:38px;padding:8px}
 .adt .adab{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;margin:-2px 0 4px;padding:6px 8px;background:rgba(46,125,79,.07);border-radius:8px}
 .adt .adab i{font-style:normal;font-size:12px;color:var(--ink);white-space:normal;line-height:1.35}
 .adt .adab i.us{color:#B4530B}
+.progv{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pgk{border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;line-height:1.3}
+.pgk.v{background:rgba(200,16,46,.12);color:var(--neg,#C8102E)}
+.pgk.v b{color:inherit}
+.pgk.p{background:rgba(200,138,18,.16);color:#8A5A00}
+.pgk:active{transform:scale(.96)}
+.blink.br{animation:gjBlinkR .8s ease-in-out 3}
+.blink.ba{animation:gjBlinkA .8s ease-in-out 3}
+@keyframes gjBlinkR{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}50%{box-shadow:0 0 0 3px rgba(200,16,46,.75);background-color:rgba(200,16,46,.10)}}
+@keyframes gjBlinkA{0%,100%{box-shadow:0 0 0 0 rgba(232,160,0,0)}50%{box-shadow:0 0 0 3px rgba(232,160,0,.85);background-color:rgba(232,160,0,.13)}}
 </style>
 </head>
 <body>
@@ -2197,9 +2207,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.19.1';
+const APP_VERSION = '2.19.2';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.19.2', f: '30 dic 2026', c: ['Mes: el botón «Ver» de «Presupuesto excedido» y «Cerca del límite» te lleva a Categorías, deja abiertas solo esas categorías, baja hasta ellas y parpadean', 'La barra «Avance de pagos»: toca «vencidos» o «por vencer» para ver solo esos gastos, que parpadean en rojo o ámbar', 'Nuevo filtro «Por vencer» en Gastos'] },
   { v: '2.19.1', f: '30 dic 2026', c: ['Aviso de adeudo con el detalle de lo pagado: debajo de cada concepto, cada abono con su fecha, monto y nota', 'Si se pagó con dinero de otro concepto o con un ahorro, el aviso lo dice; también lo que se registró antes del historial y lo que de ese concepto se usó para pagar otro'] },
   { v: '2.19.0', f: '28 dic 2026', c: ['Notas con sugerencias: al escribir aparecen como botones las notas que ya usaste y se parecen (con cualquier palabra, sin importar acentos); primero las del mismo tipo', 'Notas estándar: guarda con ☆ las que más usas; salen primero, se ven igual en el teléfono y en la PC, y se administran en Ajustes', 'Todas las notas aceptan hasta 500 caracteres, con una caja que crece sola y un contador', 'Ahorros que se repiten: «¿Se repite?» No, Cada año (misma fecha del año siguiente) u Otra fecha, con la meta del siguiente', 'Al cerrar un ahorro que se repite te propone abrir el del siguiente año: el sobrante pasa solo y el nuevo muestra cuánto usaste el año pasado', 'Aviso en el teléfono 3 meses y 1 mes antes de la fecha meta (solo 1 mes antes en metas de menos de 6 meses) si todavía no llegas'] },
   { v: '2.18.0', f: '28 dic 2026', c: ['Nuevo módulo «Ahorros y proyectos» (pestaña Ahorros): sobres amarillos con meta y fecha meta, por ejemplo XV años de Sofi, pasaporte, visa o moto', 'Apartar a tu elección, cuando quieras o desde un ingreso: el billete entra al sobre y el nivel sube', 'Colores: amarillo en curso, naranja si vas atrasado y verde lima con festejo al cumplir la meta; te sugiere cuánto apartar por quincena', 'Sacar dinero para pagar un gasto del mes (queda ligado y no se cuenta doble), regresarlo a tu dinero o usarlo fuera; pasar dinero entre sobres e intereses como ajuste', 'Lo apartado se descuenta de tu dinero disponible sin contarse como gasto; Inicio y el PDF del mes lo muestran aparte', 'Al usar o vaciar un sobre se cierra y pasa a «Cumplidos»'] },
@@ -2736,7 +2747,7 @@ function vMes(){
   else {
     const G = UI.tipo === 'Gasto';
     const base = G ? c.gas : c.ing;
-    const F = [['todos','Todos'],['pend','Pendientes'],['vencido', G ? 'Vencidos' : 'Atrasados'],['ok', G ? 'Pagados' : 'Cobrados']].concat(G ? [['transf','Transferir']] : []).concat([['sinmonto','Sin monto']]);
+    const F = [['todos','Todos'],['pend','Pendientes'],['vencido', G ? 'Vencidos' : 'Atrasados']].concat(G ? [['porvencer','Por vencer']] : []).concat([['ok', G ? 'Pagados' : 'Cobrados']]).concat(G ? [['transf','Transferir']] : []).concat([['sinmonto','Sin monto']]);
     const enPend = k => ['pend','parcial','porvencer','vencido'].includes(k);
     const filtra = m => { const k = semaforo(m).k; return UI.filtro === 'todos' || (UI.filtro === 'pend' ? enPend(k) : k === UI.filtro); };
     const q = UI.q.trim().toLowerCase();
@@ -2771,9 +2782,9 @@ function vMes(){
   </div>
   ${c.nProyIng || c.nProyGas ? `<div class="notice"><span style="flex:1"><b>Proyección incluida:</b> ${c.nProyIng ? c.nProyIng + (c.nProyIng === 1 ? ' ingreso' : ' ingresos') + ' (' + fmt(c.proyIng) + ')' : ''}${c.nProyIng && c.nProyGas ? ' y ' : ''}${c.nProyGas ? c.nProyGas + (c.nProyGas === 1 ? ' gasto' : ' gastos') + ' (' + fmt(c.proyGas) + ')' : ''} sin monto se estiman con el mes anterior.</span>${editable(mes) && puedeEditar() ? '<button class="btn sm ghost" data-act="copiarAnt">Fijar montos</button>' : ''}</div>` : ''}
   <div class="prog"><span>Avance de pagos <b class="num">${Math.round(c.avance * 100)}%</b></span><div class="bar"><span style="width:${Math.round(c.avance * 100)}%"></span></div>
-    <span><b class="num ${c.vencidos ? 'neg' : ''}">${c.vencidos}</b> vencidos · <b class="num">${c.porVencer}</b> por vencer</span></div>
-  ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido:</b> ${excedidos(mes).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
-  ${cercanos(mes).length ? `<div class="notice near"><span style="flex:1"><b>Cerca del límite:</b> ${cercanos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="tipo" data-t="Categorias">Ver</button></div>` : ''}
+    <span class="progv">${c.vencidos ? `<button class="pgk v" data-act="verEstado" data-k="vencido"><b class="num">${c.vencidos}</b> ${c.vencidos === 1 ? 'vencido' : 'vencidos'}</button>` : '<span><b class="num">0</b> vencidos</span>'} · ${c.porVencer ? `<button class="pgk p" data-act="verEstado" data-k="porvencer"><b class="num">${c.porVencer}</b> por vencer</button>` : '<span><b class="num">0</b> por vencer</span>'}</span></div>
+  ${excedidos(mes).length ? `<div class="notice over"><span style="flex:1"><b>Presupuesto excedido:</b> ${excedidos(mes).map(x => esc(x.k) + ' por ' + fmt(x.t - x.tope)).join(' · ')}</span><button class="btn sm ghost" data-act="verCats" data-c="over" data-k="${esc(excedidos(mes).map(x => x.k).join('|'))}">Ver</button></div>` : ''}
+  ${cercanos(mes).length ? `<div class="notice near"><span style="flex:1"><b>Cerca del límite:</b> ${cercanos(mes).map(x => esc(x.k) + ' ' + Math.round(x.pct * 100) + '%').join(' · ')}</span><button class="btn sm ghost" data-act="verCats" data-c="near" data-k="${esc(cercanos(mes).map(x => x.k).join('|'))}">Ver</button></div>` : ''}
   <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="link" style="color:var(--ink);font-weight:600;font-size:13px" data-act="comprobantes">Comprobantes ▾</button></div>
   <div class="mtabs">
     <button class="mt gas ${UI.tipo === 'Gasto' ? 'on' : ''}" data-act="tipo" data-t="Gasto">${TI.gas}Gastos <span class="cnt num">${c.gas.length}</span></button>
@@ -2846,7 +2857,7 @@ function vCategoriasMes(c){
   ${filas.length ? selOrden() : ''}
   ${conTope.length ? `<div class="kpis">${kpi('Presupuesto total', fmt(sum(conTope, f => f.tope), true), conTope.length + (conTope.length === 1 ? ' categoría' : ' categorías'))}${kpi('Comprometido', fmt(sum(conTope, f => f.t), true), Math.round(sum(conTope, f => f.t) / (sum(conTope, f => f.tope) || 1) * 100) + '% del presupuesto', '', '', sum(conTope, f => f.t) > sum(conTope, f => f.tope) ? 'bad' : '')}</div>` : ''}
   ${!filas.length ? `<div class="card empty" style="margin-top:10px">Sin ${T === 'Gasto' ? 'gastos' : 'ingresos'} este mes.</div>` : ''}
-  ${filas.map(f => { const ab = abierta(f.k); return `<div class="grupo ${tono(f)}">
+  ${filas.map(f => { const ab = abierta(f.k); return `<div class="grupo ${tono(f)}" data-cat="${esc(f.k)}">
     <button class="ghd" data-act="catToggle" data-k="${esc(f.k)}">
       <span class="gnm"><span class="chev ${ab ? 'on' : ''}">›</span>${esc(f.k)} <span class="mut" style="font-weight:500;font-size:12px">· ${f.l.length}</span></span>
       <b class="num">${fmt(f.t, true)}${f.tope ? `<span class="mut" style="font-weight:500"> / ${fmt(f.tope)}</span>` : ''}</b>
@@ -3041,6 +3052,14 @@ function mejorarNotas(raiz){
     caja.addEventListener('pointerdown', e => { if (e.target.closest('.nchip')) e.preventDefault(); });
     crecer(); pintar(); requestAnimationFrame(crecer);
   });
+}
+/* v2.19.2 · lleva la pantalla a lo señalado y lo hace parpadear */
+function destacar(sel, tono){
+  requestAnimationFrame(() => setTimeout(() => {
+    const els = sel ? [...document.querySelectorAll(sel)] : []; if (!els.length) return;
+    const y = els[0].getBoundingClientRect().top + scrollY - 96; scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    els.forEach(e => { e.classList.remove('blink', 'br', 'ba'); void e.offsetWidth; e.classList.add('blink', tono === 'r' ? 'br' : 'ba'); setTimeout(() => e.classList.remove('blink', 'br', 'ba'), 2600); });
+  }, 60));
 }
 function cajaNota(id){ return document.querySelector(`.nbox[data-f="${id}"]`); }
 /* v2.13 · Deshacer borrados: foto de las tablas antes, diferencia después */
@@ -3371,6 +3390,11 @@ const ACT = {
   selMes: d => { UI.mes = d.m; UI.filtro = 'todos'; render(); },
   tipo: d => { UI.tipo = d.t; UI.filtro = 'todos'; render(); },
   filtro: d => { UI.filtro = d.k; render(); },
+  verCats: d => { const ks = String(d.k || '').split('|').filter(Boolean), c = calc(UI.mes); UI.tipo = 'Categorias'; UI.catVista = 'Gasto'; UI.catAbiertas = UI.catAbiertas || {};
+    c.gas.forEach(m => { UI.catAbiertas['Gasto|' + (m.categoria || 'Otros')] = false; }); Object.keys(presupuestosMes(UI.mes)).forEach(k => { UI.catAbiertas['Gasto|' + k] = false; });
+    ks.forEach(k => { UI.catAbiertas['Gasto|' + k] = true; }); render();
+    destacar(ks.map(k => `.grupo[data-cat="${CSS.escape(k)}"]`).join(','), d.c === 'over' ? 'r' : 'a'); },
+  verEstado: d => { UI.tipo = 'Gasto'; UI.filtro = d.k; UI.q = ''; render(); destacar('.rows > .row:not(.hd):not(.tot)', d.k === 'vencido' ? 'r' : 'a'); },
   catTipo: d => { UI.catTipo = d.t; render(); },
   refresh: () => cargar(true),
   fab: () => UI.view === 'ahorros' ? sheetSobre(null) : UI.view === 'planes' ? sheetPlan(null, 'Tarjeta') : UI.view === 'catalogo' ? sheetCon(null) : sheetMov(null, UI.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto'),
