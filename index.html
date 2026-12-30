@@ -630,6 +630,9 @@ textarea.abnota{min-height:38px;padding:8px}
 .stdadd{display:flex;gap:6px;flex-wrap:wrap}
 .stdadd input{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field)}
 .stdadd select{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field)}
+.adt .adab{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;margin:-2px 0 4px;padding:6px 8px;background:rgba(46,125,79,.07);border-radius:8px}
+.adt .adab i{font-style:normal;font-size:12px;color:var(--ink);white-space:normal;line-height:1.35}
+.adt .adab i.us{color:#B4530B}
 </style>
 </head>
 <body>
@@ -2194,9 +2197,10 @@ const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-MX', {day:'numer
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 /* ================== Versión ================== */
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.19.1';
 const APP_FECHA = '17 nov 2026';
 const CHANGELOG = [
+  { v: '2.19.1', f: '30 dic 2026', c: ['Aviso de adeudo con el detalle de lo pagado: debajo de cada concepto, cada abono con su fecha, monto y nota', 'Si se pagó con dinero de otro concepto o con un ahorro, el aviso lo dice; también lo que se registró antes del historial y lo que de ese concepto se usó para pagar otro'] },
   { v: '2.19.0', f: '28 dic 2026', c: ['Notas con sugerencias: al escribir aparecen como botones las notas que ya usaste y se parecen (con cualquier palabra, sin importar acentos); primero las del mismo tipo', 'Notas estándar: guarda con ☆ las que más usas; salen primero, se ven igual en el teléfono y en la PC, y se administran en Ajustes', 'Todas las notas aceptan hasta 500 caracteres, con una caja que crece sola y un contador', 'Ahorros que se repiten: «¿Se repite?» No, Cada año (misma fecha del año siguiente) u Otra fecha, con la meta del siguiente', 'Al cerrar un ahorro que se repite te propone abrir el del siguiente año: el sobrante pasa solo y el nuevo muestra cuánto usaste el año pasado', 'Aviso en el teléfono 3 meses y 1 mes antes de la fecha meta (solo 1 mes antes en metas de menos de 6 meses) si todavía no llegas'] },
   { v: '2.18.0', f: '28 dic 2026', c: ['Nuevo módulo «Ahorros y proyectos» (pestaña Ahorros): sobres amarillos con meta y fecha meta, por ejemplo XV años de Sofi, pasaporte, visa o moto', 'Apartar a tu elección, cuando quieras o desde un ingreso: el billete entra al sobre y el nivel sube', 'Colores: amarillo en curso, naranja si vas atrasado y verde lima con festejo al cumplir la meta; te sugiere cuánto apartar por quincena', 'Sacar dinero para pagar un gasto del mes (queda ligado y no se cuenta doble), regresarlo a tu dinero o usarlo fuera; pasar dinero entre sobres e intereses como ajuste', 'Lo apartado se descuenta de tu dinero disponible sin contarse como gasto; Inicio y el PDF del mes lo muestran aparte', 'Al usar o vaciar un sobre se cierra y pasa a «Cumplidos»'] },
   { v: '2.17.1', f: '28 dic 2026', c: ['Comprobante de compra: los tickets ya no van pegados dentro de la imagen; se mandan aparte en su tamaño original y la imagen indica cuántos van adjuntos, así se lee bien en WhatsApp'] },
@@ -3718,7 +3722,23 @@ const fCorta = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-MX', { day
 /* ================== v2.16 · Aviso de adeudo ==================
    Solo informa: lo registrado, lo ya pagado y lo que se debe. No registra pagos. */
 const pendAdeudo = mes => (S.movimientos || []).filter(m => m.mes === mes && m.tipo === 'Gasto' && m.monto !== '' && m.estatus !== 'Transferir' && saldo(m) > 0.005);
-const datoAd = m => ({ m, concepto: m.concepto, categoria: m.categoria || 'Otros', dia: n(m.dia), reg: r2(n(m.monto)), pag: r2(aplicado(m)), debe: r2(Math.max(0, saldo(m))), venc: semaforo(m).k === 'vencido', arr: leerArrastre_(m) });
+const datoAd = m => ({ m, concepto: m.concepto, categoria: m.categoria || 'Otros', dia: n(m.dia), reg: r2(n(m.monto)), pag: r2(aplicado(m)), debe: r2(Math.max(0, saldo(m))), venc: semaforo(m).k === 'vencido', arr: leerArrastre_(m), abs: pagosAd(m) });
+/* v2.19.1 · Detalle de cada pago del concepto: fecha, monto, nota y de dónde salió */
+function pagosAd(m){
+  const rs = S.reasignaciones || [], nom = id => { const o = (S.movimientos || []).find(x => x.id === id); return o ? o.concepto : 'otro concepto'; };
+  const abs = (S.abonos || []).filter(a => a.movId === m.id).sort((a, b) => (a.fecha + (a.creado || '')).localeCompare(b.fecha + (b.creado || '')));
+  const out = abs.map(a => {
+    let nota = String(a.nota || '').trim(), origen = '';
+    const r = a.reasId && rs.find(x => x.id === a.reasId);
+    if (r) { origen = 'Con dinero de «' + nom(r.deMovId) + '»'; nota = nota.replace(/^Tomado de [^·]*(· )?/, '').trim(); }
+    const ah = nota.match(/^Pagado con ahorro «([^»]*)»\s*(· )?/); if (ah) { origen = 'Con ahorro «' + ah[1] + '»'; nota = nota.slice(ah[0].length).trim(); }
+    return { fecha: a.fecha, monto: r2(n(a.monto)), nota, origen };
+  });
+  const previo = r2(aplicado(m) - sum(abs, a => n(a.monto))); if (previo > 0.005) out.unshift({ fecha: '', monto: previo, nota: '', origen: 'Pagado antes del historial de abonos' });
+  rs.filter(r => r.deMovId === m.id).forEach(r => out.push({ fecha: r.fecha, monto: r2(n(r.monto)), nota: r.nota || '', origen: 'De este concepto se usó para pagar «' + nom(r.aMovId) + '»', usado: true }));
+  return out;
+}
+const lineaAd = p => [p.fecha ? fCorta(p.fecha) : '', (p.usado ? '−' : '') + fmt(p.monto), p.origen, p.nota].filter(Boolean).join(' · ');
 function sheetAdeudoSel(){
   const mes = UI.mes, l = pendAdeudo(mes).map(datoAd);
   UI.adSel = { mes, sel: {} };
@@ -3749,7 +3769,7 @@ function avisoAdeudo(ds, mes){
       <div class="rcab"><div class="rtot"><small>${ds.length === 1 ? esc(ds[0].concepto) + ' · ' + esc(ds[0].categoria) : ds.length + ' conceptos'}</small><b class="num">${fmt(T.debe)}</b> <span class="mut" style="font-size:13px">por pagar</span></div>
         <div class="rsello adeu"><b>ADEUDO</b><b>REGISTRADO</b><small>${esc(cuando.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase())}</small></div></div>
       <div class="adt"><span>Concepto</span><span>Registrado</span><span>Pagado</span><span>Se debe</span>
-        ${ds.map(d => `<span><b>${esc(d.concepto)}</b><em>${esc(d.categoria)}${d.dia ? ' · pago día ' + d.dia : ''}${d.venc ? ' · vencido' : ''}${d.arr.length ? ' · incluye ' + d.arr.map(x => etq(x.mes)).join(', ') : ''}</em></span><span class="num">${fmt(d.reg)}</span><span class="num">${d.pag > 0.005 ? fmt(d.pag) : '—'}</span><span class="num"><b>${fmt(d.debe)}</b></span>`).join('')}</div>
+        ${ds.map(d => `<span><b>${esc(d.concepto)}</b><em>${esc(d.categoria)}${d.dia ? ' · pago día ' + d.dia : ''}${d.venc ? ' · vencido' : ''}${d.arr.length ? ' · incluye ' + d.arr.map(x => etq(x.mes)).join(', ') : ''}</em></span><span class="num">${fmt(d.reg)}</span><span class="num">${d.pag > 0.005 ? fmt(d.pag) : '—'}</span><span class="num"><b>${fmt(d.debe)}</b></span>${d.abs.length ? `<span class="adab">${d.abs.map(p => `<i class="${p.usado ? 'us' : ''}">${p.usado ? '↳' : '✓'} ${esc(lineaAd(p))}</i>`).join('')}</span>` : ''}`).join('')}</div>
       <div class="rsum">${L('Total registrado', fmt(T.reg))}${T.pag > 0.005 ? L('Ya pagado', '− ' + fmt(T.pag), 'pag') : ''}${L('Total que se debe', fmt(T.debe), 'res par')}</div>
       <div class="rpie">Información registrada en la plataforma al ${esc(cuando.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${esc((S.yo && (S.yo.nombre || S.yo.email)) || '')}</div>
     </div>
@@ -3764,6 +3784,7 @@ function imagenAdeudo(rec){
     const { ds, T } = rec, cR = W - P - 340, cP = W - P - 170, cD = W - P;
     const tmp = document.createElement('canvas').getContext('2d');
     const corta = (x, t, w) => { t = String(t); if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trim() + '…'; };
+    const envolver = (x, t, w, f) => { x.font = f; const out = []; let l = ''; String(t || '').split(/\s+/).filter(Boolean).forEach(p => { const c = l ? l + ' ' + p : p; if (x.measureText(c).width > w && l) { out.push(l); l = p; } else l = c; }); if (l) out.push(l); if (out.length > 4) out[3] = corta(x, out[3] + ' …', w); return out; };
     const dibujar = (x, H) => {
       const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
       const txt = (t, X, Y, f, c, al) => { if (!H) return; x.font = f; x.fillStyle = c; x.textAlign = al || 'left'; x.fillText(t, X, Y); x.textAlign = 'left'; };
@@ -3790,6 +3811,17 @@ function imagenAdeudo(rec){
         txt(fmt(d.debe), cD, y, '700 30px ' + SANS, d.venc ? RED : INK, 'right');
         y += 36; x.font = '400 24px ' + SANS;
         txt(corta(x, d.categoria + (d.dia ? ' · pago día ' + d.dia : '') + (d.venc ? ' · vencido' : '') + (d.arr.length ? ' · incluye ' + d.arr.map(a => etq(a.mes)).join(', ') : ''), cR - 190 - P), P, y, '400 24px ' + SANS, d.venc ? RED : MUT);
+        if (d.abs.length) {
+          y += 8;
+          d.abs.forEach(p => {
+            const cab = [p.fecha ? fCorta(p.fecha) : '', p.origen].filter(Boolean).join(' · '), lin = envolver(x, p.nota, W - 2 * P - 250, '400 23px ' + SANS).slice(0, 4);
+            y += 36; if (H) { x.fillStyle = p.usado ? '#B4530B' : GRN; x.beginPath(); x.arc(P + 12, y - 8, 6, 0, 7); x.fill(); }
+            txt((p.usado ? '−' : '') + fmt(p.monto), P + 34, y, '700 24px ' + SANS, p.usado ? '#B4530B' : GRN);
+            x.font = '400 23px ' + SANS; txt(corta(x, cab || 'Abono', W - 2 * P - 250), P + 220, y, '600 23px ' + SANS, INK);
+            lin.forEach(l => { y += 30; txt(l, P + 220, y, '400 23px ' + SANS, MUT); });
+          });
+          y += 6;
+        }
         y += 20; if (H) { x.fillStyle = '#E3E4E8'; x.fillRect(P, y, W - 2 * P, 2); }
       });
       y += 40; const nl = T.pag > 0.005 ? 3 : 2, bh = 44 * nl + 56;
